@@ -29,6 +29,8 @@ jobs:
 
       - name: Setup Nix
         uses: ./.github/actions/setup-nix
+        with:
+          skip-push: "true"
 
       - name: Update custom packages
         env:

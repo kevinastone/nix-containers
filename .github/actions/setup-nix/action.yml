@@ -1,6 +1,16 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-action.json
 name: Setup Nix
-description: Install Determinate Nix and configure Magic Nix Cache
+description: Install Determinate Nix and configure Cachix
+
+inputs:
+  cachix-auth-token:
+    description: Optional Cachix auth token for pushing built store paths
+    required: false
+    default: ""
+  skip-push:
+    description: Disable pushing to Cachix even when an auth token is provided
+    required: false
+    default: "false"
 
 runs:
   using: composite
@@ -10,8 +20,10 @@ runs:
       with:
         summarize: false
 
-    - name: Setup Magic Nix Cache
-      uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
+    - name: Setup Cachix
+      uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
       with:
-        use-flakehub: false
-        use-gha-cache: true
+        name: nix-containers
+        authToken: ${{ inputs.cachix-auth-token }}
+        skipPush: ${{ inputs.skip-push == 'true' || inputs.cachix-auth-token == '' }}
+        pushFilter: "(-source$|-closure$|nixpkgs\\.tar\\.gz$)"

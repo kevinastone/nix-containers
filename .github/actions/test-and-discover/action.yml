@@ -21,6 +21,8 @@ runs:
   steps:
     - name: Setup Nix
       uses: ./.github/actions/setup-nix
+      with:
+        skip-push: "true"
 
     - name: Run Nix checks
       shell: bash

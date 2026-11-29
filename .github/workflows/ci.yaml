@@ -61,3 +61,5 @@ jobs:
       tags_json: ${{ toJson(matrix.tags) }}
       arches_json: ${{ toJson(matrix.arches) }}
       drvs_json: ${{ toJson(matrix.drvs) }}
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
