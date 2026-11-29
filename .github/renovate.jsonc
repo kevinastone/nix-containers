@@ -13,8 +13,6 @@
     ":maintainLockFilesWeekly",
     "group:allNonMajor"
   ],
-  // Guard against newly published upstream supply-chain compromises.
-  "minimumReleaseAge": "3 days",
   // Enable Renovate's Nix flake manager (opt-in) alongside weekly flake.lock maintenance.
   "nix": {
     "enabled": true
