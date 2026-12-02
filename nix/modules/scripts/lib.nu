@@ -59,6 +59,10 @@ def resolve-git-ref [ref: string]: nothing -> string {
         if $fetched.exit_code == 0 {
             return "FETCH_HEAD"
         }
+        let err = $fetched.stderr | str trim
+        if $err != "" {
+            print -e $"git fetch origin ($branch) failed: ($err)"
+        }
     }
     let verified = (^git rev-parse --verify $"($ref)^{commit}" | complete)
     if $verified.exit_code == 0 {
