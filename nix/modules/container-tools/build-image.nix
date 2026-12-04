@@ -9,10 +9,7 @@
 let
   inherit (pkgs)
     dockerTools
-    bash
-    coreutils
     pigz
-    tzdata
     ;
 
   mkMeta =
@@ -61,8 +58,6 @@ let
         user
         extraUsers
         includeCaCerts
-        includeTzdata
-        enableShell
         dirs
         structureTest
         contents
@@ -87,13 +82,6 @@ let
       baseContents =
         fs.nss
         ++ lib.optional includeCaCerts dockerTools.caCertificates
-        ++ lib.optional includeTzdata tzdata
-        ++ lib.optionals enableShell [
-          dockerTools.usrBinEnv
-          dockerTools.binSh
-          bash
-          coreutils
-        ]
         ++ lib.optional (package != null) package;
 
       mergedContents = lib.unique (baseContents ++ contents);
@@ -108,7 +96,6 @@ let
           licenses
           runAsNonRoot
           user
-          includeTzdata
           config
           ;
       };
@@ -185,7 +172,6 @@ let
           inherit
             category
             closure
-            enableShell
             extraTags
             features
             readOnlyRoot

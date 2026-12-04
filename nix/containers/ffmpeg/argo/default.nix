@@ -1,4 +1,5 @@
 {
+  containerTools,
   gawk,
   jq,
   writeShellApplication,
@@ -11,8 +12,8 @@ let
   };
 in
 {
+  imports = [ containerTools.mixins.shell ];
   description = "Minimal FFmpeg container with Argo Workflows progress reporting";
-  enableShell = true;
   contents = [
     jq
     argo-ffmpeg-progress

@@ -65,11 +65,11 @@ Prefer Jujutsu (`jj`) over `git` for all version-control operations (e.g., `jj s
 - `nix/modules/`:
   - `container-tools/`:
     - `default.nix`: `flake-parts` module wiring internal image builder helpers and exposing `containerTools` via `perSystem` `_module.args`.
-    - `schema.nix`: Declarative `mkOption` and submodule definitions for `buildLayeredImage` (`category`, `user`, `extraUsers`, `dirs`, `enableShell`, `structureTest`, `config`, `variants`, etc.).
+    - `schema.nix`: Declarative `mkOption` and submodule definitions for `buildLayeredImage` (`category`, `user`, `extraUsers`, `dirs`, `structureTest`, `config`, `variants`, etc.).
     - `eval.nix`: `lib.evalModules` evaluator, variant option inheritance (`toVariantBaseArgs`), and user/name assertions.
     - `oci.nix`: Pure OCI label, `Env` deduplication, and runtime `Config` helpers (`mkLabels`, `mkConfig`).
     - `rootfs.nix`: `fakeNss` `/etc/passwd` + `/etc/group` builder, declarative directory `mkdir`/`chmod`/`chown` layer commands, and baseline rootfs `structureTest` generation.
-    - `mixins/`: Reusable `lib.evalModules` mixins (`config-dir.nix`, `dinit.nix`, `dotnet.nix`, `go.nix`, `python.nix`, `servarr.nix`) with built-in `structureTest` assertions.
+    - `mixins/`: Reusable `lib.evalModules` mixins (`config-dir.nix`, `dinit.nix`, `dotnet.nix`, `go.nix`, `python.nix`, `servarr.nix`, `shell.nix`, `tzdata.nix`) with built-in `structureTest` assertions.
     - `build-image.nix`: Thin wrapper around `pkgs.dockerTools.buildLayeredImage`, `closureInfo`, `streamLayeredImage`, variant builds, and test suite wiring.
     - `tests/`:
       - `default.nix`: Test suite builder (`ociTest`, `structureTest`, `restrictedTest`, `mkTestSuite`).
@@ -119,7 +119,7 @@ Prefer Jujutsu (`jj`) over `git` for all version-control operations (e.g., `jj s
 
 To add a new container (for example, `keycloak`):
 1. Run `just new <name>` (or `nix run .#new-container -- <name>`) inside the devShell to scaffold `nix/containers/<name>/{default.nix,structure-test.yaml,README.md}`, track the files with `jj`, sync the `README.md` catalog, and format.
-   - `containerTools.buildLayeredImage` accepts `package` to automatically derive `name`, `tag`, `description`, `config.Entrypoint`, and package inclusion (or pass/override any of those explicitly). Non-root user (`65532:65532` with `/home/nonroot` and `HOME=/home/nonroot`, customizable via `user = { uid = 1000; gid = 1000; name = "app"; }`), `caCertificates`, `tzdata`, writable `/tmp`, declarative `dirs` (`{ "/var/lib/app" = { mode = "0755"; uid = 65532; gid = 65532; }; }`), and standard OCI labels including `org.opencontainers.image.source` are supported out of the box (`runAsNonRoot`, `includeCaCerts`, `includeTzdata`, and `enableShell` can all be toggled).
+   - `containerTools.buildLayeredImage` accepts `package` to automatically derive `name`, `tag`, `description`, `config.Entrypoint`, and package inclusion (or pass/override any of those explicitly). Non-root user (`65532:65532` with `/home/nonroot` and `HOME=/home/nonroot`, customizable via `user = { uid = 1000; gid = 1000; name = "app"; }`), `caCertificates`, `tzdata`, writable `/tmp`, declarative `dirs` (`{ "/var/lib/app" = { mode = "0755"; uid = 65532; gid = 65532; }; }`), and standard OCI labels including `org.opencontainers.image.source` are supported out of the box (`runAsNonRoot`, `includeCaCerts`, and `includeTzdata` can be toggled; import `containerTools.mixins.shell` for a POSIX shell).
 2. Customize `default.nix`, `structure-test.yaml`, and `README.md` (plus any container-specific scripts or assets alongside them in `nix/containers/<name>/`).
-   - Keep `<name>` minimal and general-purpose (`enableShell = false` unless required by the upstream entrypoint). For workflow/role integrations or alternate package flavors, define `variants.<variant> = { ... };` on `buildLayeredImage` to publish `<name>-<variant>` while inheriting scalar options and merging `contents`, `structureTest`, `dirs`, and `config` fields.
+   - Keep `<name>` minimal and general-purpose (only include `containerTools.mixins.shell` if required by the upstream entrypoint). For workflow/role integrations or alternate package flavors, define `variants.<variant> = { ... };` on `buildLayeredImage` to publish `<name>-<variant>` while inheriting scalar options and merging `contents`, `structureTest`, `dirs`, and `config` fields.
 3. Ensure any additional files are tracked by running `jj status`, sync the catalog if descriptions changed (`just readme`), and verify with `just fmt` and `just check` (plus `just test <name>` to build and test the image).

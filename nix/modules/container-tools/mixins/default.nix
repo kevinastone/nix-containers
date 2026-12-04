@@ -6,4 +6,6 @@
   go = ./go.nix;
   python = ./python.nix;
   servarr = ./servarr.nix;
+  shell = import ./shell.nix { inherit pkgs; };
+  tzdata = import ./tzdata.nix { inherit pkgs; };
 }

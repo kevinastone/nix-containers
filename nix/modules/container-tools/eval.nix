@@ -2,6 +2,7 @@
   lib,
   oci,
   mkImageModule,
+  defaultModules ? [ ],
 }:
 let
   isPlainAttrs = v: builtins.isAttrs v && !(lib.isDerivation v) && (v._type or null) == null;
@@ -71,6 +72,7 @@ let
             inherit (oci) defaultSource formatLicenses packageLicense;
           })
         ]
+        ++ defaultModules
         ++ modules;
       };
       cfg = evaluated.config;

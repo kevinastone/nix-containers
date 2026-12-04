@@ -19,11 +19,13 @@ let
   };
 in
 containerTools.buildLayeredImage {
-  imports = [ containerTools.mixins.dinit ];
+  imports = [
+    containerTools.mixins.dinit
+    containerTools.mixins.shell
+  ];
   package = nut;
   category = "monitoring";
   runAsNonRoot = false;
-  enableShell = true;
   extraUsers.nutmon = nutmon;
   dirs = {
     ${confDir} = {

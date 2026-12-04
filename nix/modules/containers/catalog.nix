@@ -11,7 +11,6 @@ map (
     drv = firstDrv container;
     inherit (drv)
       category
-      enableShell
       features
       imageTag
       imageUser
@@ -46,7 +45,6 @@ map (
     inherit
       category
       docPath
-      enableShell
       features
       readOnlyRoot
       recipePath

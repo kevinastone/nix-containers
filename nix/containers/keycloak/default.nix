@@ -19,9 +19,9 @@ let
   };
 in
 containerTools.buildLayeredImage {
+  imports = [ containerTools.mixins.shell ];
   package = keycloakWithMetrics;
   category = "infrastructure";
-  enableShell = true;
   contents = [
     gnugrep
     gnused

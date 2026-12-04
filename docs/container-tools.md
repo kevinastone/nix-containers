@@ -57,8 +57,7 @@ Passing `package` automatically derives `name` (`package.pname`), `tag` (`packag
 | `extraUsers.<name>` | `submodule` | `{ }` | Additional `/etc/passwd` + `/etc/group` users (`uid`, `gid`, `home`), e.g., privilege-dropping daemon accounts. |
 | `dirs.<path>` | `submodule` | `{ }` | Declarative directories created in the image (`mode` default `"0755"`, `uid`/`gid` defaulting to the primary user or `0:0` when root). Writable `/tmp` (`1777`) is always created. |
 | `includeCaCerts` | `bool` | `true` | Includes `dockerTools.caCertificates`. |
-| `includeTzdata` | `bool` | `true` | Includes `tzdata` and sets `TZDIR` (unless overridden in `config.Env`). |
-| `enableShell` | `bool` | `false` | Includes `bash`, `coreutils`, `/bin/sh`, and `/usr/bin/env`. |
+| `includeTzdata` | `bool` | `true` | Includes `tzdata` and sets `TZDIR` (unless overridden in `config.Env`), provided by the default-imported `tzdata` mixin. |
 | `contents` | `package` or `listOf package` | `[ ]` | Additional runtime packages included in the image layers. |
 | `extraCommands` | `lines` | `""` | Shell commands run while assembling the customization layer. |
 | `fakeRootCommands` | `lines` | `""` | Shell commands run under `fakeroot` (ownership/special permissions). |
@@ -91,6 +90,8 @@ Because `buildLayeredImage` evaluates configurations with `lib.evalModules`, any
 | `containerTools.mixins.dotnet` | Appends `DOTNET_EnableDiagnostics=0` to `config.Env` (and verifies it in `structureTest`). |
 | `containerTools.mixins.go` | Rebuilds `package` with `CGO_ENABLED=0` for a static pure-Go binary with no `glibc` runtime dependency (while reusing cached `go-modules`). |
 | `containerTools.mixins.servarr` | Imports `configDir` and `dotnet`, and appends `<NAME>__UPDATE__MECHANISM=External` and `<NAME>__UPDATE__AUTOMATICALLY=false` to `config.Env` (and verifies them in `structureTest`). |
+| `containerTools.mixins.shell` | Includes `bash`, `coreutils`, `/bin/sh`, and `/usr/bin/env`, marks the image as shell-enabled in the catalog, and verifies `/bin/sh` + `/usr/bin/env` in `structureTest`. |
+| `containerTools.mixins.tzdata` | Imported by default; includes `tzdata` and sets `TZDIR` when `includeTzdata = true` (default). |
 
 ---
 
@@ -98,7 +99,7 @@ Because `buildLayeredImage` evaluates configurations with `lib.evalModules`, any
 
 `variants.<variant>` creates an image named `<name>-<variant>` (published to `ghcr.io/kevinastone/nix-containers/<name>-<variant>`) that inherits from the base image:
 
-- **Inherited & overridable scalars**: `package`, `tag`, `category`, `description`, `licenses`, `runAsNonRoot`, `readOnlyRoot`, `user.*`, `includeCaCerts`, `includeTzdata`, `enableShell`, `config.{Entrypoint,Cmd,User,WorkingDir,StopSignal}`, `dirs.<path>.*`, and `config.Labels.<key>` inherit via `lib.mkDefault`, so variants can override any of them directly without `lib.mkForce`.
+- **Inherited & overridable scalars**: `package`, `tag`, `category`, `description`, `licenses`, `runAsNonRoot`, `readOnlyRoot`, `user.*`, `includeCaCerts`, `includeTzdata`, `config.{Entrypoint,Cmd,User,WorkingDir,StopSignal}`, `dirs.<path>.*`, and `config.Labels.<key>` inherit via `lib.mkDefault`, so variants can override any of them directly without `lib.mkForce`.
 - **Merged collections**: `contents`, `features`, `structureTest`, `extraTags`, `dirs`, `extraUsers`, `extraCommands`, `fakeRootCommands`, `config.{Env,ExposedPorts,Volumes,Labels}`, and `passthru.tests` merge automatically with the base image. (Use `lib.mkForce` in a variant only if you want to discard inherited list items.)
 
 ```nix

@@ -10,17 +10,17 @@
     let
       oci = import ./oci.nix {
         inherit lib;
-        inherit (pkgs) tzdata;
       };
       inherit (import ./schema.nix { inherit lib; }) mkImageModule;
+      mixins = import ./mixins { inherit pkgs; };
       evalImageConfig = import ./eval.nix {
         inherit lib oci mkImageModule;
+        defaultModules = [ mixins.tzdata ];
       };
       rootfs = import ./rootfs.nix {
         inherit lib;
         inherit (pkgs) dockerTools;
       };
-      mixins = import ./mixins { inherit pkgs; };
       tests = import ./tests {
         inherit lib pkgs writeNuApplication;
       };

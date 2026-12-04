@@ -60,7 +60,7 @@ To keep images predictable for external consumers:
 
 1. **`<name>` is always the minimal, general-purpose default.**
    - Keep `runAsNonRoot = true` (`65532:65532`) unless the software strictly requires root privileges (such as hardware USB daemons).
-   - Keep `enableShell = false` unless the upstream entrypoint itself requires `/bin/sh`.
+   - Only include `containerTools.mixins.shell` if the upstream entrypoint itself requires `/bin/sh`.
    - Preserve the standard upstream `Entrypoint` and avoid bundling workflow-engine-specific glue scripts in the base image.
 2. **Use `variants.<variant>` (`<name>-<variant>`) for specialized roles or package flavors.**
    - **Trivial variants** (e.g., swapping `package` or toggling a flag) can be defined inline in `nix/containers/<name>/default.nix`.

@@ -11,22 +11,23 @@ const CATEGORIES = [
 const DEFAULT_PLATFORMS = ["linux/amd64", "linux/arm64"]
 
 def render-features [c: record]: nothing -> string {
+    let explicit = $c | get -o features | default []
     let icons = (
         [
             (if ($c | get -o runAsNonRoot | default true) { "👤" })
             (if ($c | get -o readOnlyRoot | default true) { "🔒" })
-            (if ($c | get -o enableShell | default false) { "💻" })
+            (if ("shell" in $explicit) { "💻" })
         ]
         | compact
     )
-    let explicit = $c | get -o features | default []
     let platform_features = if $c.platforms != $DEFAULT_PLATFORMS and ($c.platforms | is-not-empty) {
         let arches = $c.platforms | each { str replace "linux/" "" } | str join ","
         [$"($arches)-only"]
     } else {
         []
     }
-    let tags = [...$explicit, ...$platform_features] | uniq | each { $"`($in)`" }
+    let text_features = $explicit | where { $in != "shell" }
+    let tags = [...$text_features, ...$platform_features] | uniq | each { $"`($in)`" }
     let all_features = [...$icons, ...$tags]
     if ($all_features | is-empty) {
         "—"

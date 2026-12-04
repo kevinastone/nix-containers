@@ -1,4 +1,4 @@
-{ lib, tzdata }:
+{ lib }:
 let
   defaultSource = "https://github.com/kevinastone/nix-containers";
 
@@ -63,7 +63,6 @@ let
       licenses,
       runAsNonRoot,
       user,
-      includeTzdata,
       config,
     }:
     let
@@ -72,7 +71,6 @@ let
 
       mergedEnv =
         lib.optional (runAsNonRoot && user.home != null && !(hasEnvKey "HOME")) "HOME=${user.home}"
-        ++ lib.optional (includeTzdata && !(hasEnvKey "TZDIR")) "TZDIR=${tzdata}/share/zoneinfo"
         ++ userEnv;
 
       explicitScalars = lib.filterAttrs (k: v: builtins.elem k ociScalarKeys && v != null) config;

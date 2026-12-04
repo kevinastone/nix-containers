@@ -251,16 +251,6 @@ let
           default = true;
           description = "Include CA certificates in the image.";
         };
-        includeTzdata = mkOption {
-          type = types.bool;
-          default = true;
-          description = "Include tzdata and set TZDIR.";
-        };
-        enableShell = mkOption {
-          type = types.bool;
-          default = false;
-          description = "Include bash, coreutils, /bin/sh, and /usr/bin/env.";
-        };
         dirs = mkOption {
           type = types.attrsOf (dirSubmodule defaultUid defaultGid);
           default = { };

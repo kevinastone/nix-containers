@@ -13,11 +13,11 @@ let
   tf-runner = callPackage ./tf-runner.nix { };
 in
 containerTools.buildLayeredImage {
+  imports = [ containerTools.mixins.shell ];
   name = "opentofu-runner";
   package = tf-runner;
   category = "infrastructure";
   description = "Flux Tofu Controller runner with OpenTofu";
-  enableShell = true;
   user.name = "runner";
   contents = [
     gitMinimal
