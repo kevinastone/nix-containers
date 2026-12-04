@@ -67,7 +67,7 @@ Prefer Jujutsu (`jj`) over `git` for all version-control operations (e.g., `jj s
     - `default.nix`: `flake-parts` module wiring internal image builder helpers and exposing `containerTools` via `perSystem` `_module.args`.
     - `schema.nix`: Declarative `mkOption` and submodule definitions for `buildLayeredImage` (`category`, `user`, `extraUsers`, `dirs`, `enableShell`, `structureTest`, `config`, `variants`, etc.).
     - `eval.nix`: `lib.evalModules` evaluator, variant option inheritance (`toVariantBaseArgs`), and user/name assertions.
-    - `oci.nix`: Pure OCI label, platform metadata, `Env` deduplication, and runtime `Config` helpers (`mkLabels`, `mkMeta`, `mkConfig`).
+    - `oci.nix`: Pure OCI label, `Env` deduplication, and runtime `Config` helpers (`mkLabels`, `mkConfig`).
     - `rootfs.nix`: `fakeNss` `/etc/passwd` + `/etc/group` builder, declarative directory `mkdir`/`chmod`/`chown` layer commands, and baseline rootfs `structureTest` generation.
     - `mixins/`: Reusable `lib.evalModules` mixins (`config-dir.nix`, `dinit.nix`, `dotnet.nix`, `go.nix`, `python.nix`, `servarr.nix`) with built-in `structureTest` assertions.
     - `build-image.nix`: Thin wrapper around `pkgs.dockerTools.buildLayeredImage`, `closureInfo`, `streamLayeredImage`, variant builds, and test suite wiring.
