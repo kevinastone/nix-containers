@@ -71,6 +71,12 @@ All images support `linux/amd64` and `linux/arm64` unless noted otherwise (📦 
 | [`sonarr`](nix/containers/sonarr/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/sonarr "GHCR image") [❄️](nix/containers/sonarr/default.nix "Nix recipe") | 👤 🔒 | Smart PVR for newsgroup and bittorrent users |
 | [`tautulli`](nix/containers/tautulli/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/tautulli "GHCR image") [❄️](nix/containers/tautulli/default.nix "Nix recipe") | 👤 🔒 | Python based monitoring and tracking tool for Plex Media Server |
 | [`transmission`](nix/containers/transmission/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/transmission "GHCR image") [❄️](nix/containers/transmission/default.nix "Nix recipe") | 👤 🔒 | Fast, easy and free BitTorrent client |
+
+### Utilities
+
+| Container | Features | Description |
+| :--- | :---: | :--- |
+| [`busybox`](nix/containers/busybox/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/busybox "GHCR image") [❄️](nix/containers/busybox/default.nix "Nix recipe") | 👤 🔒 | Tiny versions of common UNIX utilities in a single small executable |
 <!-- END:CONTAINER_CATALOG -->
 
 ---

@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://json.schemastore.org/container-structure-test.json
+schemaVersion: "2.0.0"
+
+metadataTest:
+  cmd: ["/bin/sh"]
+  envVars:
+    - key: "PATH"
+      value: "/bin"
+
+fileExistenceTests:
+  - name: "busybox binary exists"
+    path: "/bin/busybox"
+    shouldExist: true
+  - name: "/bin/sh exists"
+    path: "/bin/sh"
+    shouldExist: true
+
+commandTests:
+  - name: "busybox version"
+    command: "busybox"
+    args: ["--help"]
+    expectedOutput: ["BusyBox v"]
+  - name: "sh executes commands"
+    command: "/bin/sh"
+    args: ["-c", "echo ok"]
+    expectedOutput: ["(?m)^ok$"]
+  - name: "runs as nonroot uid 65532"
+    command: "/bin/sh"
+    args: ["-c", "id -u"]
+    expectedOutput: ["(?m)^65532$"]
