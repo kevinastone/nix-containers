@@ -75,10 +75,10 @@ in
       inherit (discovered) allContainers availableContainers;
     in
     {
-      packages = lib.optionalAttrs isLinux availableContainers;
+      packages = availableContainers;
 
       legacyPackages = {
-        containers = lib.optionalAttrs isLinux availableContainers;
+        containers = availableContainers;
 
         containerTests =
           if isLinux then

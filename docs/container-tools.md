@@ -24,7 +24,7 @@ containerTools.buildLayeredImage {
 }
 ```
 
-Passing `package` automatically derives `name` (`package.pname`), `tag` (`package.version`), `description` (`package.meta.description`), `licenses` (SPDX expression from `package.meta.license`), `meta.platforms` (intersected with `lib.platforms.linux`), `config.Entrypoint` (`[ (lib.getExe package) ]`), and includes `package` in the image contents.
+Passing `package` automatically derives `name` (`package.pname`), `tag` (`package.version`), `description` (`package.meta.description`), `licenses` (SPDX expression from `package.meta.license`), `meta.platforms` (intersected with `lib.platforms.unix`), `config.Entrypoint` (`[ (lib.getExe package) ]`), and includes `package` in the image contents.
 
 ---
 

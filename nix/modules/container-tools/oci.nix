@@ -45,9 +45,9 @@ let
     {
       platforms =
         if package != null && (package.meta ? platforms) then
-          lib.intersectLists lib.platforms.linux package.meta.platforms
+          lib.intersectLists lib.platforms.unix package.meta.platforms
         else
-          lib.platforms.linux;
+          lib.platforms.unix;
     }
     // lib.optionalAttrs (description != null) {
       inherit description;

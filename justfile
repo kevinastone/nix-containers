@@ -1,6 +1,3 @@
-arch := arch()
-linux_system := arch + "-linux"
-
 [private]
 default:
     @just --list
@@ -31,7 +28,7 @@ new name *args:
 
 # Build a container image tarball into ./result
 build name:
-    nix build .#packages.{{ linux_system }}.{{ name }} --out-link result -L
+    nix build .#{{ name }} --out-link result -L
 
 # Build a container image and run its test suite + dive CI layer check
 test name: (build name)
@@ -48,4 +45,4 @@ dive name *args: (build name)
 
 # Inspect a container derivation's dependency tree in nix-tree
 inspect name:
-    nix-tree --derivation .#packages.{{ linux_system }}.{{ name }}
+    nix-tree --derivation .#{{ name }}

@@ -252,6 +252,7 @@ in
   };
 
   config = {
+    meta.platforms = lib.platforms.linux;
     contents = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.dinit ];
     config.Entrypoint = lib.mkDefault defaultEntrypoint;
     structureTest = [
