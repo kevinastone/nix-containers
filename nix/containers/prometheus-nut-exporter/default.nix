@@ -3,6 +3,7 @@
   prometheus-nut-exporter,
 }:
 containerTools.buildLayeredImage {
+  imports = [ containerTools.mixins.go ];
   name = "prometheus-nut-exporter";
   package = prometheus-nut-exporter;
   category = "monitoring";

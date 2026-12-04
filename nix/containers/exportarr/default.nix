@@ -3,6 +3,7 @@
   exportarr,
 }:
 containerTools.buildLayeredImage {
+  imports = [ containerTools.mixins.go ];
   package = exportarr;
   category = "monitoring";
   config = {
