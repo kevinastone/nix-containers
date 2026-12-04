@@ -292,9 +292,9 @@ let
           description = "Extra shell commands executed under fakeroot.";
         };
         variants = mkOption {
-          type = types.attrsOf (types.attrsOf types.raw);
+          type = types.attrsOf types.raw;
           default = { };
-          description = "Named container variants (<name>-<variant>) inheriting from this base image.";
+          description = "Named container variants (<name>-<variant>) as module paths, functions, or attrsets inheriting from this base image.";
         };
       };
     };

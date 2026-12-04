@@ -12,9 +12,15 @@
         inherit lib;
       };
       inherit (import ./schema.nix { inherit lib; }) mkImageModule;
-      mixins = import ./mixins { inherit pkgs; };
+      mixins = import ./mixins;
       evalImageConfig = import ./eval.nix {
-        inherit lib oci mkImageModule;
+        inherit
+          lib
+          oci
+          mkImageModule
+          pkgs
+          ;
+        inherit (config) containerTools;
         defaultModules = [ mixins.tzdata ];
       };
       rootfs = import ./rootfs.nix {

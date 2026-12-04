@@ -64,7 +64,7 @@ To keep images predictable for external consumers:
    - Preserve the standard upstream `Entrypoint` and avoid bundling workflow-engine-specific glue scripts in the base image.
 2. **Use `variants.<variant>` (`<name>-<variant>`) for specialized roles or package flavors.**
    - **Trivial variants** (e.g., swapping `package` or toggling a flag) can be defined inline in `nix/containers/<name>/default.nix`.
-   - **Self-contained variants** with their own scripts, dependencies, or tests should live in `nix/containers/<name>/<variant>/` (`default.nix`, `structure-test.yaml`, scripts, and optional `README.md`) and be wired via `variants.<variant> = callPackage ./<variant> { };` (see [`nix/containers/ffmpeg/`](../nix/containers/ffmpeg/default.nix) as the reference layout).
+   - **Self-contained variants** with their own scripts, dependencies, or tests should live in `nix/containers/<name>/<variant>/` (`default.nix`, `structure-test.yaml`, scripts, and optional `README.md`) and be wired as a module via `variants.<variant> = ./<variant>;` (see [`nix/containers/ffmpeg/`](../nix/containers/ffmpeg/default.nix) as the reference layout).
    - Avoid `-debug` / `-dev` variants—Kubernetes ephemeral debug containers (`kubectl debug`) handle interactive troubleshooting without multiplying the CI matrix.
 
 ---

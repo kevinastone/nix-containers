@@ -1,5 +1,9 @@
-{ pkgs }:
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   options.includeTzdata = lib.mkOption {
     type = lib.types.bool;

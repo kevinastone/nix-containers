@@ -1,13 +1,12 @@
 {
+  pkgs,
   containerTools,
-  gawk,
-  jq,
-  writeShellApplication,
+  ...
 }:
 let
-  argo-ffmpeg-progress = writeShellApplication {
+  argo-ffmpeg-progress = pkgs.writeShellApplication {
     name = "argo-ffmpeg-progress";
-    runtimeInputs = [ gawk ];
+    runtimeInputs = [ pkgs.gawk ];
     text = builtins.readFile ./argo-ffmpeg-progress.sh;
   };
 in
@@ -15,7 +14,7 @@ in
   imports = [ containerTools.mixins.shell ];
   description = "Minimal FFmpeg container with Argo Workflows progress reporting";
   contents = [
-    jq
+    pkgs.jq
     argo-ffmpeg-progress
   ];
   structureTest = ./structure-test.yaml;

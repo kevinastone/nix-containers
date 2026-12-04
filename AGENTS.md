@@ -100,7 +100,7 @@ Prefer Jujutsu (`jj`) over `git` for all version-control operations (e.g., `jj s
   - `treefmt.nix`: `flake-parts` module configuring `treefmt-nix` (`just`, `keep-sorted`, `nixfmt`, `statix`, `deadnix`, `nufmt`, `action-validator`, `ghalint`, `zizmor`, `yamlfmt`, `shfmt`, `shellcheck`, `typos`).
 - `nix/containers/`:
   - `ffmpeg/`:
-    - `default.nix`: OCI image derivation for minimal `ffmpeg` (`variants.argo = callPackage ./argo { }`).
+    - `default.nix`: OCI image derivation for minimal `ffmpeg` (`variants.argo = ./argo`).
     - `structure-test.yaml`: Base `container-structure-test` suite.
     - `argo/`: Self-contained `ffmpeg-argo` variant (`default.nix`, `argo-ffmpeg-progress.sh`, `structure-test.yaml`).
 - `.github/`:

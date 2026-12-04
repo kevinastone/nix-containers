@@ -2,6 +2,8 @@
   lib,
   oci,
   mkImageModule,
+  pkgs,
+  containerTools,
   defaultModules ? [ ],
 }:
 let
@@ -63,10 +65,26 @@ let
       "overrideDerivation"
     ];
 
+  normalizeVariantModule =
+    raw:
+    if builtins.isAttrs raw then
+      let
+        cleaned = cleanCallPackageAttrs raw;
+      in
+      {
+        imports = cleaned.imports or [ ];
+        config = removeAttrs cleaned [ "imports" ];
+      }
+    else
+      raw;
+
   evalSingleConfig =
-    { modules, hasExplicitUser }:
+    { modules }:
     let
       evaluated = lib.evalModules {
+        specialArgs = {
+          inherit pkgs containerTools;
+        };
         modules = [
           (mkImageModule {
             inherit (oci) defaultSource formatLicenses packageLicense;
@@ -77,6 +95,8 @@ let
       };
       cfg = evaluated.config;
       opts = evaluated.options;
+      hasExplicitUser =
+        opts.user.isDefined && opts.user.highestPrio < lib.modules.defaultOverridePriority;
       passthroughArgs = removeAttrs cfg ([ "_module" ] ++ builtins.attrNames opts);
       extraUserNames = map (u: u.name) (builtins.attrValues cfg.extraUsers);
       allUserNames = lib.optional cfg.runAsNonRoot cfg.user.name ++ extraUserNames;
@@ -104,36 +124,29 @@ let
         config = removeAttrs cleanArgs [ "imports" ];
       }
     ];
-    hasExplicitUser = cleanArgs ? user;
   };
 
   variants = lib.mapAttrs (
-    variantName: rawVariantArgs:
+    variantName: rawVariantModule:
     let
-      variantArgs = cleanCallPackageAttrs rawVariantArgs;
+      vEval = evalSingleConfig {
+        modules =
+          (cleanArgs.imports or [ ])
+          ++ [
+            {
+              config = toVariantBaseArgs base.opts "${base.cfg.name}-${variantName}" cleanArgs;
+            }
+          ]
+          ++ [ (normalizeVariantModule rawVariantModule) ];
+      };
     in
     assert lib.assertMsg (
       builtins.match "^[a-z0-9][a-z0-9._-]*$" variantName != null && !(lib.hasInfix "--" variantName)
     ) "containerTools: invalid variant name '${variantName}'";
     assert lib.assertMsg (
-      !(variantArgs ? variants)
+      vEval.cfg.variants == { }
     ) "containerTools: nested `variants` inside variant '${variantName}' are not supported";
-    evalSingleConfig {
-      modules =
-        (cleanArgs.imports or [ ])
-        ++ [
-          {
-            config = toVariantBaseArgs base.opts "${base.cfg.name}-${variantName}" cleanArgs;
-          }
-        ]
-        ++ (variantArgs.imports or [ ])
-        ++ [
-          {
-            config = removeAttrs variantArgs [ "imports" ];
-          }
-        ];
-      hasExplicitUser = variantArgs ? user;
-    }
+    vEval
   ) base.cfg.variants;
 in
 removeAttrs base [ "opts" ] // { inherit variants; }

@@ -104,7 +104,6 @@ Because `buildLayeredImage` evaluates configurations with `lib.evalModules`, any
 
 ```nix
 {
-  callPackage,
   containerTools,
   ffmpeg-headless,
 }:
@@ -115,6 +114,6 @@ containerTools.buildLayeredImage {
   description = "Minimal headless FFmpeg container";
   structureTest = ./structure-test.yaml;
 
-  variants.argo = callPackage ./argo { };
+  variants.argo = ./argo;
 }
 ```
