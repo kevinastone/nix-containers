@@ -40,14 +40,22 @@ let
   mkMeta =
     {
       package ? null,
+      contents ? [ ],
       description ? null,
     }:
+    let
+      allPkgs = lib.optional (package != null) package ++ contents;
+      pkgsWithPlatforms = builtins.filter (p: p.meta ? platforms) allPkgs;
+      platforms = lib.foldl' (
+        acc: p: lib.intersectLists acc p.meta.platforms
+      ) lib.platforms.unix pkgsWithPlatforms;
+      badPlatforms = lib.unique (lib.concatMap (p: p.meta.badPlatforms or [ ]) allPkgs);
+    in
     {
-      platforms =
-        if package != null && (package.meta ? platforms) then
-          lib.intersectLists lib.platforms.unix package.meta.platforms
-        else
-          lib.platforms.unix;
+      inherit platforms;
+    }
+    // lib.optionalAttrs (badPlatforms != [ ]) {
+      inherit badPlatforms;
     }
     // lib.optionalAttrs (description != null) {
       inherit description;

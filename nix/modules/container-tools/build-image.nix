@@ -147,7 +147,13 @@ let
       ];
     in
     (dockerTools.buildLayeredImage builderArgs).overrideAttrs (old: {
-      meta = (old.meta or { }) // oci.mkMeta { inherit package description; } // meta;
+      meta =
+        (old.meta or { })
+        // oci.mkMeta {
+          inherit package description;
+          contents = mergedContents;
+        }
+        // meta;
       passthru =
         (old.passthru or { })
         // cleanPassthru
