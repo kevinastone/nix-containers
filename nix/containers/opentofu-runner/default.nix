@@ -16,6 +16,7 @@ containerTools.buildLayeredImage {
   imports = [ containerTools.mixins.shell ];
   name = "opentofu-runner";
   package = tf-runner;
+  extraTags = [ "${tf-runner.version}-tofu${opentofu.version}" ];
   category = "infrastructure";
   description = "Flux Tofu Controller runner with OpenTofu";
   user.name = "runner";
