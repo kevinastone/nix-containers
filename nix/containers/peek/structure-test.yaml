@@ -49,6 +49,10 @@ fileExistenceTests:
     path: "/share/peek/server.js"
     shouldExist: true
 
+  - name: "Supabase key derivation preload script"
+    path: "/share/peek/derive-supabase-keys.mjs"
+    shouldExist: true
+
   - name: "upstream SQL migrations"
     path: "/share/peek/supabase/migrations"
     shouldExist: true

@@ -49,12 +49,15 @@ buildNpmPackage (finalAttrs: {
     mkdir -p "$out/share/peek/supabase" "$out/bin"
     cp -r .next/standalone/. "$out/share/peek/"
     cp -r supabase/migrations "$out/share/peek/supabase/migrations"
+    install -m 0644 ${./derive-supabase-keys.mjs} "$out/share/peek/derive-supabase-keys.mjs"
     rm -rf "$out/share/peek/node_modules/.bin" "$out/share/peek/.next/cache"
     ln -s /tmp/.next-cache "$out/share/peek/.next/cache"
 
     makeBinaryWrapper "${lib.getExe nodejs-slim_26}" "$out/bin/peek" \
       --chdir "$out/share/peek" \
       --add-flags "--enable-source-maps" \
+      --add-flags "--import" \
+      --add-flags "$out/share/peek/derive-supabase-keys.mjs" \
       --add-flags "$out/share/peek/server.js" \
       --set-default NODE_ENV production \
       --set-default NEXT_TELEMETRY_DISABLED 1 \
