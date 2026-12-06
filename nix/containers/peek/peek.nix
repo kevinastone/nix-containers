@@ -3,11 +3,16 @@
   buildNpmPackage,
   fetchFromGitHub,
   makeBinaryWrapper,
+  # Full nodejs_26 (including npm) is required by buildNpmPackage at build time;
+  # nodejs-slim_26 is used at runtime so the final OCI image omits npm/build tooling.
   nodejs_26,
   nodejs-slim_26,
 }:
 buildNpmPackage (finalAttrs: {
   pname = "peek";
+  # Upstream deploys the web app from `main` without semver tags (tags are mobile-only).
+  # Maintained automatically via `update-packages.yaml` using `nix-update --version=branch`,
+  # which bumps `version`, `rev`, `src.hash`, and `npmDepsHash`.
   version = "0-unstable-2026-12-06";
 
   src = fetchFromGitHub {
@@ -21,6 +26,8 @@ buildNpmPackage (finalAttrs: {
 
   nodejs = nodejs_26;
   npmDepsHash = "sha256-TgVn+VMqyDB1Azr7MY11iratubbPKK/Z3l7wXyMAciY=";
+  # Next.js / npm ci writes cache metadata during the offline build; without a
+  # writable npm cache copy, buildNpmPackage fails with EROFS/EACCES.
   makeCacheWritable = true;
 
   nativeBuildInputs = [ makeBinaryWrapper ];
@@ -31,7 +38,9 @@ buildNpmPackage (finalAttrs: {
     IMAGE_COMMIT = finalAttrs.src.rev;
   };
 
-  # Prevent fixupPhase from rewriting .bin shebangs to full nodejs_26 (with npm).
+  # Skip fixupPhase's patchShebangs so helper scripts inside traced node_modules
+  # (e.g. playwright-core/cli.js) are not rewritten to full nodejs_26, which would
+  # pull npm and build tooling into the runtime closure alongside nodejs-slim_26.
   dontPatchShebangs = true;
 
   installPhase = ''

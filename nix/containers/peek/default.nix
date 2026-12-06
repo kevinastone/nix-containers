@@ -7,8 +7,8 @@
   containerTools,
   coreutils,
   findutils,
-  gnugrep,
   postgresql,
+  retry,
   writeShellApplication,
 }:
 let
@@ -19,17 +19,13 @@ let
     runtimeInputs = [
       coreutils
       findutils
-      gnugrep
       postgresql
+      retry
     ];
-    runtimeEnv = {
-      PEEK_MIGRATIONS_DIR = "${peek}/share/peek/supabase/migrations";
-    };
     text = builtins.readFile ./migrate.sh;
   };
 in
 containerTools.buildLayeredImage {
-  imports = [ containerTools.mixins.shell ];
   name = "peek";
   package = peek;
   category = "utilities";
@@ -41,6 +37,8 @@ containerTools.buildLayeredImage {
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [ catatonit ];
   config = {
+    # Peek spawns headless Chromium processes for parcel scraping; run catatonit
+    # as PID 1 to reap orphaned browser helper processes (mirroring upstream's tini).
     Entrypoint = [
       "/bin/catatonit"
       "--"
