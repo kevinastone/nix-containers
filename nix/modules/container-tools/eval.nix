@@ -5,6 +5,7 @@
   pkgs,
   containerTools,
   defaultModules ? [ ],
+  defaultDocumentation ? null,
 }:
 let
   isPlainAttrs = v: builtins.isAttrs v && !(lib.isDerivation v) && (v._type or null) == null;
@@ -79,7 +80,10 @@ let
       raw;
 
   evalSingleConfig =
-    { modules }:
+    {
+      modules,
+      variantKey ? null,
+    }:
     let
       evaluated = lib.evalModules {
         specialArgs = {
@@ -88,6 +92,11 @@ let
         modules = [
           (mkImageModule {
             inherit (oci) defaultSource formatLicenses packageLicense;
+            defaultDocumentation =
+              if defaultDocumentation != null then
+                cfg: defaultDocumentation { inherit cfg variantKey; }
+              else
+                null;
           })
         ]
         ++ defaultModules
@@ -130,6 +139,7 @@ let
     variantName: rawVariantModule:
     let
       vEval = evalSingleConfig {
+        variantKey = variantName;
         modules =
           (cleanArgs.imports or [ ])
           ++ [
