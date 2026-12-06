@@ -1,4 +1,9 @@
-{ inputs, lib, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 let
   allowedUnfreeRedistributable = [
     "unrar"
@@ -10,6 +15,7 @@ in
     {
       _module.args.pkgs = import inputs.nixpkgs {
         inherit system;
+        overlays = builtins.attrValues (config.flake.overlays or { });
         config = {
           allowUnsupportedSystem = true;
           allowUnfreePredicate =
