@@ -9,7 +9,6 @@
 let
   inherit (pkgs)
     dockerTools
-    pigz
     ;
 
   mkMeta =
@@ -124,11 +123,6 @@ let
 
       stream = dockerTools.streamLayeredImage (removeAttrs builderArgs [ "compressor" ]);
 
-      streamArchive = pkgs.writeShellScript "${name}-stream-archive" ''
-        set -euo pipefail
-        ${stream} | ${lib.getExe pigz} -nT
-      '';
-
       imageUser = mergedConfig.User or "root";
 
       rootfsTest = rootfs.mkRootfsTest {
@@ -177,7 +171,6 @@ let
             readOnlyRoot
             runAsNonRoot
             stream
-            streamArchive
             testSuiteArgs
             variants
             ;

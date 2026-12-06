@@ -12,6 +12,7 @@ in
       dive-archive = pkgs.writeShellApplication {
         name = "dive-archive";
         runtimeInputs = with pkgs; [
+          coreutils
           dive
           gzip
         ];
@@ -20,7 +21,11 @@ in
           if [ "$#" -gt 0 ]; then
             shift
           fi
-          dive --source docker-archive <(gzip -cdf "$archive") "$@"
+          if [ "$(od -An -N2 -tx1 "$archive" | tr -d ' \n')" = "1f8b" ]; then
+            dive --source docker-archive <(gzip -cdf "$archive") "$@"
+          else
+            dive --source docker-archive "$archive" "$@"
+          fi
         '';
       };
 
@@ -81,6 +86,7 @@ in
           includes = sharedLib;
           runtimeInputs = [
             dive-archive
+            pkgs.coreutils
             pkgs.git
             pkgs.nvd
           ];
@@ -96,6 +102,7 @@ in
           file = ./dev/scan-image.nu;
           includes = sharedLib;
           runtimeInputs = with pkgs; [
+            coreutils
             grype
             gzip
             syft

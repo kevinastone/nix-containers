@@ -7,6 +7,10 @@ def linux-system [arch: string = ""]: nothing -> string {
     }
 }
 
+def is-gzip-file [file: path]: nothing -> bool {
+    (^head -c 2 $file | into binary) == 0x[1f 8b]
+}
+
 def append-github-output [output_path, entries: record] {
     if $output_path == null {
         return

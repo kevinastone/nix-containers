@@ -11,10 +11,14 @@ def main [
 
     let tmp_dir = (mktemp -d)
     try {
-        let tmp_tar = $tmp_dir | path join "image.tar"
         let tmp_syft = $tmp_dir | path join "sbom.syft.json"
-
-        ^gzip -cdf $archive | save --raw --force $tmp_tar
+        let scan_tar = if (is-gzip-file $archive) {
+            let tmp_tar = $tmp_dir | path join "image.tar"
+            ^gzip -cdf $archive | save --raw --force $tmp_tar
+            $tmp_tar
+        } else {
+            $archive
+        }
 
         let outputs = [
             "-o" $"syft-json=($tmp_syft)"
@@ -22,7 +26,7 @@ def main [
                 if $sbom_output != null { ["-o" $"spdx-json=($sbom_output | path expand)"] } else { [] }
             )
         ]
-        ^syft scan $"docker-archive:($tmp_tar)" ...$outputs -q
+        ^syft scan $"docker-archive:($scan_tar)" ...$outputs -q
 
         let pkg_count = (
             open $tmp_syft
