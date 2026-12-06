@@ -34,6 +34,31 @@ commandTests:
     exitCode: 1
     expectedError: ["DATABASE_URL is required"]
 
+  - name: "peek-migrate discovers bundled SQL migrations"
+    command: "peek-migrate"
+    args: ["--list"]
+    expectedOutput: ["20260701000000_init\\.sql"]
+
+  - name: "peek-migrate fails when MIGRATIONS_DIR is missing"
+    command: "peek-migrate"
+    envVars:
+      - key: "DATABASE_URL"
+        value: "postgres://invalid"
+      - key: "MIGRATIONS_DIR"
+        value: "/nonexistent/migrations"
+    exitCode: 1
+    expectedError: ["Migrations directory does not exist"]
+
+  - name: "peek-migrate fails when MIGRATIONS_DIR has no SQL files"
+    command: "peek-migrate"
+    envVars:
+      - key: "DATABASE_URL"
+        value: "postgres://invalid"
+      - key: "MIGRATIONS_DIR"
+        value: "/tmp"
+    exitCode: 1
+    expectedError: ["No \\.sql migration files found"]
+
 fileExistenceTests:
   - name: "peek entrypoint"
     path: "/bin/peek"

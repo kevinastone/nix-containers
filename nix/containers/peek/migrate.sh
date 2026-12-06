@@ -4,8 +4,38 @@
 # with lock_timeout = 4s and records itself in public.applied_migrations.
 set -euo pipefail
 
-: "${DATABASE_URL:?DATABASE_URL is required}"
 MIGRATIONS_DIR="${MIGRATIONS_DIR:-/share/peek/supabase/migrations}"
+
+list_only=0
+if [ "$#" -eq 1 ] && [ "$1" = "--list" ]; then
+  list_only=1
+elif [ "$#" -gt 0 ]; then
+  echo "Usage: peek-migrate [--list]" >&2
+  exit 1
+fi
+
+if [ "$list_only" -eq 0 ]; then
+  : "${DATABASE_URL:?DATABASE_URL is required}"
+fi
+
+if [ ! -d "$MIGRATIONS_DIR" ]; then
+  echo "Migrations directory does not exist: $MIGRATIONS_DIR" >&2
+  exit 1
+fi
+
+# Follow symlinks (-L): Nix OCI images populate /share/... with symlinks into
+# /nix/store, and Kubernetes ConfigMap/Projected mounts use symlinks as well.
+migration_list="$(find -L "$MIGRATIONS_DIR" -maxdepth 1 -type f -name '*.sql' | LC_ALL=C sort)"
+if [ -z "$migration_list" ]; then
+  echo "No .sql migration files found in $MIGRATIONS_DIR" >&2
+  exit 1
+fi
+mapfile -t migration_files <<<"$migration_list"
+
+if [ "$list_only" -eq 1 ]; then
+  printf '%s\n' "${migration_files[@]}"
+  exit 0
+fi
 
 echo "Waiting for PostgreSQL and GoTrue auth schema migrations..."
 retry --times=60 --delay=2 -- psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -q -c "
@@ -50,7 +80,7 @@ fi
 # Load already-applied migrations in a single query instead of spawning psql per file.
 declare -A applied=()
 fresh_db=1
-if [ "$(psql "$DATABASE_URL" -X -Atq -c "SELECT to_regclass('public.applied_migrations') IS NOT NULL;")" = "t" ]; then
+if [ "$(psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -Atq -c "SELECT to_regclass('public.applied_migrations') IS NOT NULL;")" = "t" ]; then
   fresh_db=0
   while IFS= read -r name; do
     [ -n "$name" ] && applied["$name"]=1
@@ -60,7 +90,7 @@ fi
 applied_count=0
 skipped_after=0
 
-while IFS= read -r file; do
+for file in "${migration_files[@]}"; do
   name="$(basename "$file" .sql)"
 
   if [[ -n ${applied[$name]:-} ]]; then
@@ -85,10 +115,10 @@ while IFS= read -r file; do
 
   applied["$name"]=1
   applied_count=$((applied_count + 1))
-done < <(find "$MIGRATIONS_DIR" -maxdepth 1 -type f -name '*.sql' | sort)
+done
 
 if [ "$applied_count" -gt 0 ]; then
-  psql "$DATABASE_URL" -X -q -c "NOTIFY pgrst, 'reload schema';"
+  psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -q -c "NOTIFY pgrst, 'reload schema';"
 fi
 
-echo "Migrations complete: applied=$applied_count skipped_post_deploy=$skipped_after"
+echo "Migrations complete: total=${#migration_files[@]} applied=$applied_count skipped_post_deploy=$skipped_after"
