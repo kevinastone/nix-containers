@@ -77,6 +77,7 @@ All images support `linux/amd64` and `linux/arm64` unless noted otherwise (📦 
 | Container | Features | Description |
 | :--- | :---: | :--- |
 | [`busybox`](nix/containers/busybox/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/busybox "GHCR image") [❄️](nix/containers/busybox/default.nix "Nix recipe") | 👤 🔒 | Tiny versions of common UNIX utilities in a single small executable |
+| [`peek`](nix/containers/peek/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/peek "GHCR image") [❄️](nix/containers/peek/default.nix "Nix recipe") | 👤 🔒 💻 | Self-hosted parcel and delivery tracker with runtime auth config and migration runner |
 <!-- END:CONTAINER_CATALOG -->
 
 ---

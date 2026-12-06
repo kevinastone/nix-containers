@@ -1,0 +1,172 @@
+diff --git a/app/api/public/instance/route.ts b/app/api/public/instance/route.ts
+index ac91eaf..be9216a 100644
+--- a/app/api/public/instance/route.ts
++++ b/app/api/public/instance/route.ts
+@@ -2,12 +2,13 @@ import { siteAuthConfig } from '../../../../src/auth/siteAuth';
+ import { apiRoute, json } from '../../../../src/server/api';
+ import { instanceDescription } from '../../../../src/server/instance';
+ import { pushServices } from '../../../../src/server/push';
++import { siteAuth } from '../../../../src/server/siteSettings';
+ 
+ export const dynamic = 'force-dynamic';
+ export const runtime = 'nodejs';
+ 
+ /** What an app set to this server reads before it signs in: the API version, sign-in and the apps it sends alerts to. */
+ export const GET = apiRoute(async (context) => json(instanceDescription(
+-  siteAuthConfig,
++  siteAuth() ?? siteAuthConfig,
+   context.service ? pushServices(context.service) : null,
+ )), { authenticated: false, publicRateLimit: { limit: 60, window: 60, bucket: 'public-instance' } });
+diff --git a/app/layout.tsx b/app/layout.tsx
+index d9f9a1e..005d73b 100644
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -1,7 +1,6 @@
+ import type { Metadata, Viewport } from 'next';
+ import type { ReactNode } from 'react';
+ import '../src/styles.css';
+-import { authConfigFromEnvironment } from '../src/auth/authConfig';
+ import { APPEARANCE_BOOTSTRAP } from '../src/lib/appearanceConfig';
+ import { smartAppBanner } from '../src/lib/appStore';
+ import { ENTRY_HINT_BOOTSTRAP } from '../src/lib/entryHintConfig';
+@@ -54,16 +53,13 @@ export const viewport: Viewport = {
+   themeColor: '#F4F5F1',
+ };
+ 
+-// A returning account refreshes its sign-in there first; open the connection while the page loads.
+-const authOrigin = authConfigFromEnvironment({
+-  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+-  supabasePublishableKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+-})?.url;
+-
+ export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+   // Where the page's scripts report their errors. A page keeps it with the scripts it loaded, so
+   // a page open across a deploy still names the release its scripts belong to.
+   const errorReports = browserErrorReporting();
++  // A returning account refreshes its sign-in there first; open the connection while the page loads.
++  const site = siteSettings();
++  const authOrigin = site.auth?.url;
+   return (
+     <html lang={documentLanguage(await requestPageLanguage())} suppressHydrationWarning>
+       <head>
+@@ -74,7 +70,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
+         {errorReports && <meta name={ERROR_REPORTS_META} content={JSON.stringify(errorReports)} />}
+       </head>
+       {/* What the server's settings say about the site, such as whether the pages link the guides, which only the server knows. */}
+-      <body><SiteProvider site={{ ...siteSettings(), appStoreHeldBack: appStoreHeldBack() }}>{children}</SiteProvider></body>
++      <body><SiteProvider site={{ ...site, appStoreHeldBack: appStoreHeldBack() }}>{children}</SiteProvider></body>
+     </html>
+   );
+ }
+diff --git a/src/ClientApplication.tsx b/src/ClientApplication.tsx
+index acccc1b..b7e5195 100644
+--- a/src/ClientApplication.tsx
++++ b/src/ClientApplication.tsx
+@@ -59,7 +59,8 @@ function Application({ invitationRoute = false, parcelLinkId = null, demoRoute =
+     () => isDemoBuild ? createDemoRepo() : null,
+     [],
+   );
+-  const { legalPages } = useSite();
++  const { legalPages, auth } = useSite();
++  const resolvedAuthConfig = auth ?? authConfig;
+ 
+   useEffect(() => {
+     void startAnalytics();
+@@ -85,7 +86,7 @@ function Application({ invitationRoute = false, parcelLinkId = null, demoRoute =
+       <AlertLanguage />
+       <AppearanceProvider>
+       {demoRepo ? <DemoApplication repo={demoRepo} invitationRoute={invitationRoute} parcelLinkId={parcelLinkId} demoRoute={demoRoute} landingRoute={landingRoute} /> : (
+-        <AuthProvider config={authConfig}>
++        <AuthProvider config={resolvedAuthConfig}>
+           <ApiApplication invitationRoute={invitationRoute} parcelLinkId={parcelLinkId} demoRoute={demoRoute} landingRoute={landingRoute} deliveryEmails={deliveryEmails} />
+         </AuthProvider>
+       )}
+diff --git a/src/components/AssistantConsentScreen.tsx b/src/components/AssistantConsentScreen.tsx
+index d4f0c3a..c4cd157 100644
+--- a/src/components/AssistantConsentScreen.tsx
++++ b/src/components/AssistantConsentScreen.tsx
+@@ -13,6 +13,7 @@ import { isReviewAccount } from '../lib/reviewAccount';
+ import { dropSignInAgain, noteSignInAgain, takeSignInAgain } from '../lib/signInAgain';
+ import { useTabTitle } from '../lib/tabTitle';
+ import type { SignInMethods } from '../peek/session';
++import { useSite } from '../SiteContext';
+ import { PeekLockup } from './PeekMark';
+ import { SignInAgain } from './SignInAgain';
+ import { SignInScreen } from './SignInScreen';
+@@ -57,9 +58,10 @@ export function AssistantConsentScreen({ initialLocale, initialMessages, request
+    */
+   reviewAccount?: string | null;
+ }) {
++  const { auth } = useSite();
+   return <I18nProvider initialLocale={initialLocale} initialMessages={initialMessages}>
+     <AppearanceProvider>
+-      <AuthProvider config={siteAuthConfig}><Consent request={request} query={query} busy={busy} reviewAccount={reviewAccount} /></AuthProvider>
++      <AuthProvider config={auth ?? siteAuthConfig}><Consent request={request} query={query} busy={busy} reviewAccount={reviewAccount} /></AuthProvider>
+     </AppearanceProvider>
+   </I18nProvider>;
+ }
+diff --git a/src/lib/site.ts b/src/lib/site.ts
+index dd7aa1e..67c5595 100644
+--- a/src/lib/site.ts
++++ b/src/lib/site.ts
+@@ -1,3 +1,4 @@
++import type { AuthConfig } from '../auth/AuthContext';
+ import type { AndroidApp } from './androidTest';
+ import type { AppStoreApp } from './appStore';
+ import { UPSTREAM_SOURCE } from './source';
+@@ -32,6 +33,8 @@ export interface Site {
+   legalPages: boolean;
+   /** Where the privacy notice is, or null where the site links none. */
+   privacy: string | null;
++  /** Public Supabase auth settings read from the server's runtime environment. */
++  auth?: AuthConfig | null;
+ }
+ 
+ /** A site whose settings set nothing: what the pages assume outside a provider. */
+diff --git a/src/server/siteSettings.ts b/src/server/siteSettings.ts
+index bec65d9..7d93925 100644
+--- a/src/server/siteSettings.ts
++++ b/src/server/siteSettings.ts
+@@ -1,4 +1,6 @@
+ import 'server-only';
++import type { AuthConfig } from '../auth/AuthContext';
++import { authConfigFromEnvironment } from '../auth/authConfig';
+ import type { AndroidApp } from '../lib/androidTest';
+ import type { AppStoreApp } from '../lib/appStore';
+ import { PLAIN_SITE, type Site } from '../lib/site';
+@@ -119,6 +121,27 @@ export function siteUserAgent(env: NodeJS.ProcessEnv = process.env): string {
+   return origin ? `${siteName(env)} (${origin})` : siteName(env);
+ }
+ 
++function firstNonEmpty(...values: Array<string | undefined>): string | undefined {
++  return values.find((value) => value !== undefined && value.trim() !== '');
++}
++
++/** Public Supabase auth settings read from runtime server environment variables (with NEXT_PUBLIC_* fallbacks). */
++export function siteAuth(env: NodeJS.ProcessEnv = process.env): AuthConfig | null {
++  return authConfigFromEnvironment({
++    supabaseUrl: firstNonEmpty(env.SUPABASE_PUBLIC_URL, env.SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_URL),
++    supabasePublishableKey: firstNonEmpty(
++      env.SUPABASE_PUBLISHABLE_KEY,
++      env.SUPABASE_ANON_KEY,
++      env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
++    ),
++    googleEnabled: firstNonEmpty(env.AUTH_GOOGLE_ENABLED, env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED),
++    appleEnabled: firstNonEmpty(env.AUTH_APPLE_ENABLED, env.NEXT_PUBLIC_AUTH_APPLE_ENABLED),
++    emailOtpEnabled: firstNonEmpty(env.AUTH_EMAIL_OTP_ENABLED, env.NEXT_PUBLIC_AUTH_EMAIL_OTP_ENABLED),
++    oidcProvider: firstNonEmpty(env.AUTH_OIDC_PROVIDER, env.NEXT_PUBLIC_AUTH_OIDC_PROVIDER),
++    oidcName: firstNonEmpty(env.AUTH_OIDC_NAME, env.NEXT_PUBLIC_AUTH_OIDC_NAME),
++  });
++}
++
+ /** Everything above that the pages read too, for `SiteProvider`. */
+ export function siteSettings(env: NodeJS.ProcessEnv = process.env): Site {
+   return {
+@@ -130,6 +153,7 @@ export function siteSettings(env: NodeJS.ProcessEnv = process.env): Site {
+     author: authorLinksOn(env),
+     legalPages: legalPagesOn(env),
+     privacy: privacyAddress(env),
++    auth: siteAuth(env),
+     ...(assistantsConfigured(env) ? { assistants: true } : {}),
+   };
+ }
