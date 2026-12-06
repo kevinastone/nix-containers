@@ -69,6 +69,7 @@ jobs:
           nix run .#inspect-image -- "${ARCH}.tar" --container "$CONTAINER" --arch "$ARCH" "${BASE_ARGS[@]}"
 
       - name: Generate SBOM and scan ${{ inputs.container }} (${{ matrix.arch }})
+        if: inputs.upload_artifacts
         run: nix run .#scan-image -- "${ARCH}.tar" --label "${CONTAINER} (${ARCH})" --sbom-output "${ARCH}.spdx.json"
 
       - name: Upload ${{ inputs.container }} (${{ matrix.arch }}) artifact

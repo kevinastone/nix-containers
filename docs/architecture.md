@@ -25,7 +25,7 @@ The GitHub Actions workflows in [`.github/workflows/`](../.github/workflows/) ru
    - Builds `.#<container>.stream` (`dockerTools.streamLayeredImage`) directly to an uncompressed `${ARCH}.tar` so large final image tarballs are not duplicated in the Nix store cache and downstream Docker load, `dive`, `syft`, and `regctl` steps avoid redundant gzip compression/decompression round-trips.
    - Loads the archive once into Docker and runs `oci`, `structure`, and `restricted` Pod Security Standard tests.
    - Runs `inspect-image` (`dive --ci` layer efficiency, top runtime Nix store dependencies, and `nvd` closure diff vs. `main`).
-   - Runs `scan-image` (`syft` with `nix-cataloger` to emit a per-arch SPDX JSON SBOM, followed by `grype` vulnerability scanning).
+   - On publish (`upload_artifacts: true`), runs `scan-image` (`syft` with `nix-cataloger` to emit a per-arch SPDX JSON SBOM, followed by `grype` vulnerability scanning).
    - Safe for fork pull requests (`contents: read` only, no secrets required).
 
 3. **Digest-Only Multi-Arch Staging (`_publish.yaml`, `push-multiarch stage`)**
