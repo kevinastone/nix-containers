@@ -4,7 +4,7 @@
 - **Recipe**: [default.nix](default.nix)
 - **Tests**: [structure-test.yaml](structure-test.yaml)
 
-A minimal, non-root (`65532:65532`), read-only-root-compatible OCI image for [Peek](https://github.com/plhery/peek-delivery-tracker), built from upstream source with Nix (`nodejs_26` / `nodejs-slim_26`), bundled with headless `chromium`, `catatonit`, `psql`, upstream SQL migrations, and the `peek-migrate` runner.
+A minimal, non-root (`65532:65532`), read-only-root-compatible OCI image for [Peek](https://github.com/plhery/peek-delivery-tracker), built from upstream source with Nix (`nodejs_26` / `nodejs-slim_26`), bundled with `chrome-headless-shell`, `catatonit`, `psql`, upstream SQL migrations, and the `peek-migrate` runner.
 
 ## Patches & Additions
 

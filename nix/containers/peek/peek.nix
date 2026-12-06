@@ -36,7 +36,14 @@ buildNpmPackage (finalAttrs: {
     NEXT_TELEMETRY_DISABLED = "1";
     NEXT_PUBLIC_USE_API = "true";
     IMAGE_COMMIT = finalAttrs.src.rev;
+    # Next.js 16 type-checking + Turbopack build exceeds Node's default 2 GiB heap
+    # limit on smaller hosts/VMs.
+    NODE_OPTIONS = "--max-old-space-size=4096";
   };
+
+  # Enforce that full nodejs_26 (with npm/npx) never leaks into the runtime closure
+  # (e.g. via shebangs patched by npmConfigHook during configurePhase).
+  disallowedReferences = [ nodejs_26 ];
 
   # Skip fixupPhase's patchShebangs so helper scripts inside traced node_modules
   # (e.g. playwright-core/cli.js) are not rewritten to full nodejs_26, which would
@@ -51,6 +58,21 @@ buildNpmPackage (finalAttrs: {
     cp -r supabase/migrations "$out/share/peek/supabase/migrations"
     install -m 0644 ${./derive-supabase-keys.mjs} "$out/share/peek/derive-supabase-keys.mjs"
     rm -rf "$out/share/peek/node_modules/.bin" "$out/share/peek/.next/cache"
+
+    # Remove Next.js build-time output file tracing manifests (*.nft.json) and
+    # unused TypeScript declarations; upstream's broad outputFileTracingIncludes
+    # writes ~4-5 MiB per route (~680 MiB total) that server.js never reads at runtime.
+    find "$out/share/peek/.next" -type f -name '*.nft.json' -delete
+    find "$out/share/peek/node_modules" -type f \( -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' \) -delete
+
+    # npmConfigHook patches node_modules shebangs to full nodejs_26 before buildPhase;
+    # repoint any surviving traced scripts (e.g. universal-parcel-scraper/dist/cli/index.js)
+    # to nodejs-slim_26 so full nodejs_26 + npm stay out of the runtime closure.
+    while IFS= read -r -d "" file; do
+      chmod u+w "$file"
+      sed -i "1s|^#!${nodejs_26}/bin/node|#!${lib.getExe nodejs-slim_26}|" "$file"
+    done < <(grep -rlZ "^#!${nodejs_26}/bin/node" "$out/share/peek/node_modules" || true)
+
     ln -s /tmp/.next-cache "$out/share/peek/.next/cache"
 
     makeBinaryWrapper "${lib.getExe nodejs-slim_26}" "$out/bin/peek" \

@@ -3,12 +3,12 @@
   stdenv,
   callPackage,
   catatonit,
-  chromium,
   containerTools,
   postgresql,
   writeNuApplication,
 }:
 let
+  chrome-headless-shell = callPackage ./chrome-headless-shell.nix { };
   peek = callPackage ./peek.nix { };
 
   peek-migrate = writeNuApplication {
@@ -23,7 +23,7 @@ containerTools.buildLayeredImage {
   category = "utilities";
   description = "Self-hosted parcel and delivery tracker with runtime auth config and migration runner";
   contents = [
-    chromium
+    chrome-headless-shell
     peek-migrate
     postgresql
   ]
@@ -41,7 +41,7 @@ containerTools.buildLayeredImage {
       "NEXT_TELEMETRY_DISABLED=1"
       "HOSTNAME=0.0.0.0"
       "PORT=3000"
-      "TRACKING_CHROMIUM_PATH=${lib.getExe chromium}"
+      "TRACKING_CHROMIUM_PATH=${lib.getExe chrome-headless-shell}"
       "HOME=/tmp"
       "XDG_CACHE_HOME=/tmp/.cache"
       "XDG_CONFIG_HOME=/tmp/.config"
