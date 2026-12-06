@@ -13,16 +13,6 @@
       };
       inherit (import ./schema.nix { inherit lib; }) mkImageModule;
       mixins = import ./mixins;
-      evalImageConfig = import ./eval.nix {
-        inherit
-          lib
-          oci
-          mkImageModule
-          pkgs
-          ;
-        inherit (config) containerTools;
-        defaultModules = [ mixins.tzdata ];
-      };
       rootfs = import ./rootfs.nix {
         inherit lib;
         inherit (pkgs) dockerTools;
@@ -30,16 +20,34 @@
       tests = import ./tests {
         inherit lib pkgs writeNuApplication;
       };
-      buildLayeredImage = import ./build-image.nix {
-        inherit
-          lib
-          pkgs
-          oci
-          rootfs
-          evalImageConfig
-          ;
-        inherit (tests) mkTestSuite;
-      };
+      mkBuildLayeredImage =
+        {
+          defaultDocumentation ? null,
+        }:
+        let
+          evalImageConfig = import ./eval.nix {
+            inherit
+              lib
+              oci
+              mkImageModule
+              pkgs
+              defaultDocumentation
+              ;
+            inherit (config) containerTools;
+            defaultModules = [ mixins.tzdata ];
+          };
+        in
+        import ./build-image.nix {
+          inherit
+            lib
+            pkgs
+            oci
+            rootfs
+            evalImageConfig
+            ;
+          inherit (tests) mkTestSuite;
+        };
+      buildLayeredImage = mkBuildLayeredImage { };
     in
     {
       options.containerTools = lib.mkOption {
@@ -49,7 +57,7 @@
 
       config = {
         containerTools = tests // {
-          inherit buildLayeredImage mixins;
+          inherit buildLayeredImage mixins mkBuildLayeredImage;
         };
         _module.args.containerTools = config.containerTools;
       };

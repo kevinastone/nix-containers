@@ -22,6 +22,7 @@ let
       tag,
       package ? null,
       description ? null,
+      documentation ? null,
       source ? defaultSource,
       licenses ? if package != null then packageLicense package else null,
     }:
@@ -35,6 +36,9 @@ let
     }
     // lib.optionalAttrs (description != null) {
       "org.opencontainers.image.description" = description;
+    }
+    // lib.optionalAttrs (documentation != null) {
+      "org.opencontainers.image.documentation" = documentation;
     };
 
   envKey = entry: builtins.head (lib.splitString "=" entry);
@@ -59,6 +63,7 @@ let
       tag,
       package,
       description,
+      documentation ? null,
       source,
       licenses,
       runAsNonRoot,
@@ -114,6 +119,7 @@ let
             tag
             package
             description
+            documentation
             source
             licenses
             ;

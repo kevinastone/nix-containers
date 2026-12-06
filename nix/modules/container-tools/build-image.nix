@@ -48,6 +48,7 @@ let
         tag
         category
         description
+        documentation
         source
         licenses
         extraTags
@@ -91,6 +92,7 @@ let
           tag
           package
           description
+          documentation
           source
           licenses
           runAsNonRoot

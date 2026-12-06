@@ -30,7 +30,6 @@ let
 
   catalog = import ./catalog.nix {
     inherit
-      containersDir
       activeContainers
       containerArches
       firstDrv

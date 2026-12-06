@@ -160,6 +160,7 @@ let
   mkImageModule =
     {
       defaultSource,
+      defaultDocumentation ? null,
       formatLicenses,
       packageLicense,
     }:
@@ -209,6 +210,11 @@ let
           type = types.nonEmptyStr;
           default = defaultSource;
           description = "OCI org.opencontainers.image.source label.";
+        };
+        documentation = mkOption {
+          type = types.nullOr types.nonEmptyStr;
+          default = if defaultDocumentation != null then defaultDocumentation config else null;
+          description = "OCI org.opencontainers.image.documentation label.";
         };
         licenses = mkOption {
           type = types.nullOr licenseType;
