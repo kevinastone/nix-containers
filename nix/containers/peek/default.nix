@@ -5,24 +5,16 @@
   catatonit,
   chromium,
   containerTools,
-  coreutils,
-  findutils,
   postgresql,
-  retry,
-  writeShellApplication,
+  writeNuApplication,
 }:
 let
   peek = callPackage ./peek.nix { };
 
-  peek-migrate = writeShellApplication {
+  peek-migrate = writeNuApplication {
     name = "peek-migrate";
-    runtimeInputs = [
-      coreutils
-      findutils
-      postgresql
-      retry
-    ];
-    text = builtins.readFile ./migrate.sh;
+    file = ./migrate.nu;
+    runtimeInputs = [ postgresql ];
   };
 in
 containerTools.buildLayeredImage {
