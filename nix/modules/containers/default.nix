@@ -55,7 +55,6 @@ in
     {
       pkgs,
       containerTools,
-      writeNuApplication,
       ...
     }:
     let
@@ -69,7 +68,6 @@ in
           containersDir
           containerDirs
           containerTools
-          writeNuApplication
           ;
       };
 

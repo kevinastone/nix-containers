@@ -82,8 +82,8 @@ Prefer Jujutsu (`jj`) over `git` for all version-control operations (e.g., `jj s
     - `ci.nix`: GitHub Actions runner pins (`ubuntuRunnerVersion`), SemVer tag expansion, and `flake.lib.ci`.
     - `updates.nix`: Custom package discovery (`flake.lib.updatePackageSpecs` and `legacyPackages.updatePackages`) for `nix-update`.
   - `devshell.nix`: `flake-parts` module configuring `devShells.default`.
-  - `nixpkgs.nix`: `flake-parts` module configuring `perSystem` `pkgs` (`allowUnfreePredicate`).
-  - `nushell.nix`: `flake-parts` module exposing `writeNuApplication` via `perSystem` `_module.args`.
+  - `nixpkgs.nix`: `flake-parts` module configuring `perSystem` `pkgs` (`allowUnfreePredicate` and `flake.overlays`).
+  - `nushell.nix`: `flake-parts` module defining `flake.overlays.nushell` (`pkgs.writeNuApplication`) and exposing `writeNuApplication` via `perSystem` `_module.args`.
   - `scripts/`:
     - `default.nix`: `flake-parts` module exposing CI and dev CLI packages plus `checks.readme-catalog`.
     - `lib.nu`: Shared Nushell helpers (`linux-system`, `$GITHUB_OUTPUT` / `$GITHUB_STEP_SUMMARY` writers, temporary git worktrees, and exponential-backoff retries).

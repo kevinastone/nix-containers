@@ -4,7 +4,6 @@
   containersDir,
   containerDirs,
   containerTools,
-  writeNuApplication,
 }:
 let
   resolvePaths =
@@ -67,11 +66,7 @@ let
             "${lib.removeSuffix "/" cfg.source}/blob/main/${paths.docPath}";
         };
       };
-      baseDrv =
-        lib.callPackageWith (pkgs // { inherit writeNuApplication; }) (containersDir + "/${dir}")
-          {
-            containerTools = dirContainerTools;
-          };
+      baseDrv = pkgs.callPackage (containersDir + "/${dir}") { containerTools = dirContainerTools; };
       baseName = baseDrv.imageName;
       variantEntries = lib.mapAttrsToList (variantKey: vDrv: {
         name = vDrv.imageName;
