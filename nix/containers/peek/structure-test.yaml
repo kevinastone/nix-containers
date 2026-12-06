@@ -19,10 +19,15 @@ commandTests:
     args: ["--version"]
     expectedOutput: ["_catatonit"]
 
-  - name: "chromium version"
-    command: "chromium"
+  - name: "chrome-headless-shell version"
+    command: "chrome-headless-shell"
     args: ["--version"]
-    expectedOutput: ["Chromium "]
+    expectedOutput: ["Google Chrome for Testing "]
+
+  - name: "chrome-headless-shell renders HTML"
+    command: "chrome-headless-shell"
+    args: ["--no-sandbox", "--dump-dom", "data:text/html,<title>peek-ready</title>"]
+    expectedOutput: ["<title>peek-ready</title>"]
 
   - name: "psql version"
     command: "psql"
