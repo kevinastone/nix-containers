@@ -45,11 +45,11 @@ jobs:
 
       - name: Stream ${{ inputs.container }} (${{ matrix.arch }}) image archive
         run: |
-          nix build ".#${CONTAINER}.streamArchive" --out-link stream-archive -L
-          ./stream-archive > "${ARCH}.tar.gz"
+          nix build ".#${CONTAINER}.stream" --out-link stream-image -L
+          ./stream-image > "${ARCH}.tar"
 
       - name: Smoke test ${{ inputs.container }} (${{ matrix.arch }})
-        run: nix run ".#${CONTAINER}.test" -- "${ARCH}.tar.gz"
+        run: nix run ".#${CONTAINER}.test" -- "${ARCH}.tar"
 
       - name: Checkout base
         if: github.event_name == 'pull_request'
@@ -66,10 +66,10 @@ jobs:
             mv .base "$RUNNER_TEMP/base"
             BASE_ARGS=(--base-dir "$RUNNER_TEMP/base")
           fi
-          nix run .#inspect-image -- "${ARCH}.tar.gz" --container "$CONTAINER" --arch "$ARCH" "${BASE_ARGS[@]}"
+          nix run .#inspect-image -- "${ARCH}.tar" --container "$CONTAINER" --arch "$ARCH" "${BASE_ARGS[@]}"
 
       - name: Generate SBOM and scan ${{ inputs.container }} (${{ matrix.arch }})
-        run: nix run .#scan-image -- "${ARCH}.tar.gz" --label "${CONTAINER} (${ARCH})" --sbom-output "${ARCH}.spdx.json"
+        run: nix run .#scan-image -- "${ARCH}.tar" --label "${CONTAINER} (${ARCH})" --sbom-output "${ARCH}.spdx.json"
 
       - name: Upload ${{ inputs.container }} (${{ matrix.arch }}) artifact
         if: inputs.upload_artifacts
@@ -77,7 +77,8 @@ jobs:
         with:
           name: image-${{ inputs.container }}--${{ matrix.arch }}
           path: |
-            ${{ matrix.arch }}.tar.gz
+            ${{ matrix.arch }}.tar
             ${{ matrix.arch }}.spdx.json
+          compression-level: 1
           if-no-files-found: error
           retention-days: 1

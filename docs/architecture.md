@@ -22,7 +22,7 @@ The GitHub Actions workflows in [`.github/workflows/`](../.github/workflows/) ru
    - Queries GHCR's `:main` OCI index annotations (`dev.nix-containers.drv.amd64` and `dev.nix-containers.drv.arm64`) and skips any container whose derivation hashes have not changed.
 
 2. **Per-Architecture Streaming, Testing & Scanning (`_build.yaml`)**
-   - Builds `.#<container>.streamArchive` (`dockerTools.streamLayeredImage | pigz -nT`) so large final image tarballs are not duplicated in the Nix store cache.
+   - Builds `.#<container>.stream` (`dockerTools.streamLayeredImage`) directly to an uncompressed `${ARCH}.tar` so large final image tarballs are not duplicated in the Nix store cache and downstream Docker load, `dive`, `syft`, and `regctl` steps avoid redundant gzip compression/decompression round-trips.
    - Loads the archive once into Docker and runs `oci`, `structure`, and `restricted` Pod Security Standard tests.
    - Runs `inspect-image` (`dive --ci` layer efficiency, top runtime Nix store dependencies, and `nvd` closure diff vs. `main`).
    - Runs `scan-image` (`syft` with `nix-cataloger` to emit a per-arch SPDX JSON SBOM, followed by `grype` vulnerability scanning).

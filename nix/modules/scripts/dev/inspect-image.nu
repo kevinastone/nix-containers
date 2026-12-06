@@ -87,7 +87,12 @@ def main [
     }
 
     let system = (linux-system $arch)
-    let compressed_size = ls $real_archive | get 0.size | into string
+    let archive_size = ls $real_archive | get 0.size | into string
+    let archive_label = if (is-gzip-file $real_archive) {
+        "Compressed Archive"
+    } else {
+        "Archive"
+    }
 
     let tmp_dir = (mktemp -d)
     let report = try {
@@ -132,7 +137,7 @@ def main [
             ""
             "| Metric | Value |"
             "| --- | --- |"
-            $"| Compressed Archive | `($compressed_size)` |"
+            $"| ($archive_label) | `($archive_size)` |"
             $"| Uncompressed Image | `($uncompressed_size)` |"
             $"| Layers | `($layer_count)` |"
             $"| Layer Efficiency \(`dive --ci`\) | `($efficiency_pct)%` \(`($wasted_size)` wasted\) |"

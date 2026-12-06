@@ -23,14 +23,14 @@ def discover-specs [artifacts_dir: string, images: list<string>]: nothing -> lis
         }
     }
     let dir = $artifacts_dir | path expand
-    let tars = glob $"($dir)/*.tar.gz"
+    let tars = glob $"($dir)/*.tar" | append (glob $"($dir)/*.tar.gz")
     if ($tars | is-empty) {
-        error make {msg: $"No *.tar.gz archives found in ($dir)"}
+        error make {msg: $"No *.tar or *.tar.gz archives found in ($dir)"}
     }
     $tars
     | sort
     | each {|tar|
-        let arch = $tar | path basename | str replace ".tar.gz" ""
+        let arch = $tar | path basename | str replace -r '\.tar(\.gz)?$' ""
         {arch: $arch, platform: $"linux/($arch)", tar: $tar}
     }
 }
@@ -74,7 +74,7 @@ def resolve-tag-refs [repo: string, tags_json: string, include_main: bool]: noth
 def "main stage" [
     repo: string # Target registry repository (e.g. ghcr.io/owner/repo/image)
     ...images: string # Optional <platform>=<image-tar> specs (when --artifacts-dir is omitted)
-    --artifacts-dir: string = "" # Directory containing <arch>.tar.gz archives
+    --artifacts-dir: string = "" # Directory containing <arch>.tar or <arch>.tar.gz archives
     --source-url: string # OCI org.opencontainers.image.source annotation (defaults to $env.SOURCE_URL)
     --revision: string # OCI org.opencontainers.image.revision annotation (defaults to $env.REVISION)
     --drvs-json: string # JSON map of <arch> -> Nix drvPath (defaults to $env.DRVS_JSON)
