@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://json.schemastore.org/container-structure-test.json
+schemaVersion: "2.0.0"
+
+metadataTest:
+  envVars:
+    - key: "NODE_ENV"
+      value: "production"
+    - key: "HOSTNAME"
+      value: "0.0.0.0"
+    - key: "PORT"
+      value: "3000"
+    - key: "HOME"
+      value: "/tmp"
+  exposedPorts: ["3000"]
+
+commandTests:
+  - name: "catatonit version"
+    command: "catatonit"
+    args: ["--version"]
+    expectedOutput: ["_catatonit"]
+
+  - name: "chromium version"
+    command: "chromium"
+    args: ["--version"]
+    expectedOutput: ["Chromium "]
+
+  - name: "psql version"
+    command: "psql"
+    args: ["--version"]
+    expectedOutput: ["psql \\(PostgreSQL\\)"]
+
+  - name: "peek-migrate requires DATABASE_URL"
+    command: "peek-migrate"
+    exitCode: 1
+    expectedError: ["DATABASE_URL is required"]
+
+fileExistenceTests:
+  - name: "peek entrypoint"
+    path: "/bin/peek"
+    shouldExist: true
+    isExecutableBy: "any"
+
+  - name: "peek-migrate script"
+    path: "/bin/peek-migrate"
+    shouldExist: true
+    isExecutableBy: "any"
+
+  - name: "Next.js standalone server"
+    path: "/share/peek/server.js"
+    shouldExist: true
+
+  - name: "upstream SQL migrations"
+    path: "/share/peek/supabase/migrations"
+    shouldExist: true

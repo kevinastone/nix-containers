@@ -1,0 +1,32 @@
+# `peek`
+
+- **Image**: `ghcr.io/kevinastone/nix-containers/peek`
+- **Recipe**: [default.nix](default.nix)
+- **Tests**: [structure-test.yaml](structure-test.yaml)
+
+A minimal, non-root (`65532:65532`), read-only-root-compatible OCI image for [Peek](https://github.com/plhery/peek-delivery-tracker), built from upstream source with Nix (`nodejs_26` / `nodejs-slim_26`), bundled with headless `chromium`, `catatonit`, `psql`, upstream SQL migrations, and the `peek-migrate` runner.
+
+## Patches & Additions
+
+- **[runtime-auth-config.patch](runtime-auth-config.patch):** Patches Peek so public Supabase auth settings (`SUPABASE_PUBLIC_URL` / `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `AUTH_GOOGLE_ENABLED`, `AUTH_APPLE_ENABLED`, `AUTH_EMAIL_OTP_ENABLED`, `AUTH_OIDC_PROVIDER`, `AUTH_OIDC_NAME`) are read from runtime server environment variables via `SiteProvider` rather than baked into the Next.js bundle at build time.
+- **`peek-migrate` ([migrate.sh](migrate.sh)):** Standalone migration runner packaged at `/bin/peek-migrate` that waits for GoTrue's `auth` schema, serializes concurrent startups with a PostgreSQL advisory lock, and applies unapplied SQL files from `/share/peek/supabase/migrations` atomically.
+
+## Usage
+
+```bash
+# Run database migrations (e.g. Kubernetes initContainer)
+docker run --rm \
+  -e DATABASE_URL="postgres://postgres:...@postgres-rw:5432/peek" \
+  --entrypoint peek-migrate \
+  ghcr.io/kevinastone/nix-containers/peek:main
+
+# Run the Peek web server and carrier sync worker
+docker run --rm -p 3000:3000 \
+  -e CANONICAL_ORIGIN="https://peek.example.com" \
+  -e SUPABASE_URL="https://supabase.example.com" \
+  -e SUPABASE_PUBLIC_URL="https://supabase.example.com" \
+  -e SUPABASE_PUBLISHABLE_KEY="<anon-jwt>" \
+  -e SUPABASE_SERVICE_ROLE_KEY="<service-role-jwt>" \
+  -e AUTH_EMAIL_OTP_ENABLED="true" \
+  ghcr.io/kevinastone/nix-containers/peek:main
+```
