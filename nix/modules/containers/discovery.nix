@@ -53,7 +53,20 @@ let
   expandedEntries = lib.concatMap (
     dir:
     let
-      baseDrv = pkgs.callPackage (containersDir + "/${dir}") { inherit containerTools; };
+      dirContainerTools = containerTools // {
+        buildLayeredImage = containerTools.mkBuildLayeredImage {
+          defaultDocumentation =
+            { cfg, variantKey }:
+            let
+              paths = resolvePaths {
+                sourceDir = dir;
+                inherit variantKey;
+              };
+            in
+            "${lib.removeSuffix "/" cfg.source}/blob/main/${paths.docPath}";
+        };
+      };
+      baseDrv = pkgs.callPackage (containersDir + "/${dir}") { containerTools = dirContainerTools; };
       baseName = baseDrv.imageName;
       variantEntries = lib.mapAttrsToList (variantKey: vDrv: {
         name = vDrv.imageName;

@@ -14,6 +14,7 @@ def main [
         "org.opencontainers.image.title"
         "org.opencontainers.image.version"
         "org.opencontainers.image.source"
+        "org.opencontainers.image.documentation"
     ] {
         let val = $labels | get -o $key | default ""
         if ($val | is-empty) {
