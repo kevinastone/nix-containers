@@ -1,5 +1,5 @@
 diff --git a/app/api/public/instance/route.ts b/app/api/public/instance/route.ts
-index ac91eaf..be9216a 100644
+index ac91eaf4..be9216af 100644
 --- a/app/api/public/instance/route.ts
 +++ b/app/api/public/instance/route.ts
 @@ -2,12 +2,13 @@ import { siteAuthConfig } from '../../../../src/auth/siteAuth';
@@ -18,7 +18,7 @@ index ac91eaf..be9216a 100644
    context.service ? pushServices(context.service) : null,
  )), { authenticated: false, publicRateLimit: { limit: 60, window: 60, bucket: 'public-instance' } });
 diff --git a/app/layout.tsx b/app/layout.tsx
-index d9f9a1e..005d73b 100644
+index b619ae7d..df712a13 100644
 --- a/app/layout.tsx
 +++ b/app/layout.tsx
 @@ -1,7 +1,6 @@
@@ -29,7 +29,7 @@ index d9f9a1e..005d73b 100644
  import { APPEARANCE_BOOTSTRAP } from '../src/lib/appearanceConfig';
  import { smartAppBanner } from '../src/lib/appStore';
  import { ENTRY_HINT_BOOTSTRAP } from '../src/lib/entryHintConfig';
-@@ -54,16 +53,13 @@ export const viewport: Viewport = {
+@@ -55,17 +54,14 @@ export const viewport: Viewport = {
    themeColor: '#F4F5F1',
  };
  
@@ -43,26 +43,27 @@ index d9f9a1e..005d73b 100644
    // Where the page's scripts report their errors. A page keeps it with the scripts it loaded, so
    // a page open across a deploy still names the release its scripts belong to.
    const errorReports = browserErrorReporting();
+   const rating = appStoreRating();
 +  // A returning account refreshes its sign-in there first; open the connection while the page loads.
 +  const site = siteSettings();
 +  const authOrigin = site.auth?.url;
    return (
      <html lang={documentLanguage(await requestPageLanguage())} suppressHydrationWarning>
        <head>
-@@ -74,7 +70,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
+@@ -76,7 +72,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
          {errorReports && <meta name={ERROR_REPORTS_META} content={JSON.stringify(errorReports)} />}
        </head>
        {/* What the server's settings say about the site, such as whether the pages link the guides, which only the server knows. */}
--      <body><SiteProvider site={{ ...siteSettings(), appStoreHeldBack: appStoreHeldBack() }}>{children}</SiteProvider></body>
-+      <body><SiteProvider site={{ ...site, appStoreHeldBack: appStoreHeldBack() }}>{children}</SiteProvider></body>
+-      <body><SiteProvider site={{ ...siteSettings(), appStoreHeldBack: appStoreHeldBack(), ...(rating === null ? {} : { appStoreRating: rating }) }}>{children}</SiteProvider></body>
++      <body><SiteProvider site={{ ...site, appStoreHeldBack: appStoreHeldBack(), ...(rating === null ? {} : { appStoreRating: rating }) }}>{children}</SiteProvider></body>
      </html>
    );
  }
 diff --git a/src/ClientApplication.tsx b/src/ClientApplication.tsx
-index acccc1b..b7e5195 100644
+index c83ed28f..032425dc 100644
 --- a/src/ClientApplication.tsx
 +++ b/src/ClientApplication.tsx
-@@ -59,7 +59,8 @@ function Application({ invitationRoute = false, parcelLinkId = null, demoRoute =
+@@ -61,7 +61,8 @@ function Application({ invitationRoute = false, parcelLinkId = null, demoRoute =
      () => isDemoBuild ? createDemoRepo() : null,
      [],
    );
@@ -72,7 +73,7 @@ index acccc1b..b7e5195 100644
  
    useEffect(() => {
      void startAnalytics();
-@@ -85,7 +86,7 @@ function Application({ invitationRoute = false, parcelLinkId = null, demoRoute =
+@@ -89,7 +90,7 @@ function Application({ invitationRoute = false, parcelLinkId = null, demoRoute =
        <AlertLanguage />
        <AppearanceProvider>
        {demoRepo ? <DemoApplication repo={demoRepo} invitationRoute={invitationRoute} parcelLinkId={parcelLinkId} demoRoute={demoRoute} landingRoute={landingRoute} /> : (
@@ -82,7 +83,7 @@ index acccc1b..b7e5195 100644
          </AuthProvider>
        )}
 diff --git a/src/components/AssistantConsentScreen.tsx b/src/components/AssistantConsentScreen.tsx
-index d4f0c3a..c4cd157 100644
+index d4f0c3a5..c4cd1576 100644
 --- a/src/components/AssistantConsentScreen.tsx
 +++ b/src/components/AssistantConsentScreen.tsx
 @@ -13,6 +13,7 @@ import { isReviewAccount } from '../lib/reviewAccount';
@@ -106,7 +107,7 @@ index d4f0c3a..c4cd157 100644
    </I18nProvider>;
  }
 diff --git a/src/lib/site.ts b/src/lib/site.ts
-index dd7aa1e..67c5595 100644
+index cb683343..d48bf255 100644
 --- a/src/lib/site.ts
 +++ b/src/lib/site.ts
 @@ -1,3 +1,4 @@
@@ -114,7 +115,7 @@ index dd7aa1e..67c5595 100644
  import type { AndroidApp } from './androidTest';
  import type { AppStoreApp } from './appStore';
  import { UPSTREAM_SOURCE } from './source';
-@@ -32,6 +33,8 @@ export interface Site {
+@@ -38,6 +39,8 @@ export interface Site {
    legalPages: boolean;
    /** Where the privacy notice is, or null where the site links none. */
    privacy: string | null;
@@ -124,7 +125,7 @@ index dd7aa1e..67c5595 100644
  
  /** A site whose settings set nothing: what the pages assume outside a provider. */
 diff --git a/src/server/siteSettings.ts b/src/server/siteSettings.ts
-index bec65d9..7d93925 100644
+index 4f15802f..f08a7208 100644
 --- a/src/server/siteSettings.ts
 +++ b/src/server/siteSettings.ts
 @@ -1,4 +1,6 @@
@@ -134,7 +135,7 @@ index bec65d9..7d93925 100644
  import type { AndroidApp } from '../lib/androidTest';
  import type { AppStoreApp } from '../lib/appStore';
  import { PLAIN_SITE, type Site } from '../lib/site';
-@@ -119,6 +121,27 @@ export function siteUserAgent(env: NodeJS.ProcessEnv = process.env): string {
+@@ -120,6 +122,27 @@ export function siteUserAgent(env: NodeJS.ProcessEnv = process.env): string {
    return origin ? `${siteName(env)} (${origin})` : siteName(env);
  }
  
@@ -161,12 +162,12 @@ index bec65d9..7d93925 100644
 +
  /** Everything above that the pages read too, for `SiteProvider`. */
  export function siteSettings(env: NodeJS.ProcessEnv = process.env): Site {
-   return {
-@@ -130,6 +153,7 @@ export function siteSettings(env: NodeJS.ProcessEnv = process.env): Site {
+   const assistants = assistantsConfigured(env);
+@@ -132,6 +155,7 @@ export function siteSettings(env: NodeJS.ProcessEnv = process.env): Site {
      author: authorLinksOn(env),
      legalPages: legalPagesOn(env),
      privacy: privacyAddress(env),
 +    auth: siteAuth(env),
-     ...(assistantsConfigured(env) ? { assistants: true } : {}),
-   };
- }
+     ...(assistants ? { assistants: true } : {}),
+     // The landing offers what any visitor who signs in gets, not what a few listed accounts try out.
+     ...(assistants?.accounts.everyone ? { assistantsForAll: true } : {}),

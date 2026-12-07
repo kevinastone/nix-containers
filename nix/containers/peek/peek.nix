@@ -13,19 +13,19 @@ buildNpmPackage (finalAttrs: {
   # Upstream deploys the web app from `main` without semver tags (tags are mobile-only).
   # Maintained automatically via `update-packages.yaml` using `nix-update --version=branch`,
   # which bumps `version`, `rev`, `src.hash`, and `npmDepsHash`.
-  version = "0-unstable-2026-12-06";
+  version = "0-unstable-2026-12-07";
 
   src = fetchFromGitHub {
     owner = "plhery";
     repo = "peek-delivery-tracker";
-    rev = "2c00c27a851e324840d3d291486b98bd92e25bfa";
-    hash = "sha256-f3hZrhHBkhWhSh2O1sVOBENSz0gXR+HYMA2KozJbhKM=";
+    rev = "99a1de5019f21a4e8f13375abf42eb8797564202";
+    hash = "sha256-R5ku4X1zreZRvcLavuhDI340wNJgHcG/lQ2qttZbdHk=";
   };
 
   patches = [ ./runtime-auth-config.patch ];
 
   nodejs = nodejs_26;
-  npmDepsHash = "sha256-TgVn+VMqyDB1Azr7MY11iratubbPKK/Z3l7wXyMAciY=";
+  npmDepsHash = "sha256-OcEMhhOjj6Yp9OE+P7FgRoh14fPFfQgrTuqaZcjAnfU=";
   # Next.js / npm ci writes cache metadata during the offline build; without a
   # writable npm cache copy, buildNpmPackage fails with EROFS/EACCES.
   makeCacheWritable = true;
@@ -80,6 +80,8 @@ buildNpmPackage (finalAttrs: {
       --add-flags "--enable-source-maps" \
       --add-flags "--import" \
       --add-flags "$out/share/peek/derive-supabase-keys.mjs" \
+      --add-flags "--import" \
+      --add-flags "$out/share/peek/precompressed-static.mjs" \
       --add-flags "$out/share/peek/server.js" \
       --set-default NODE_ENV production \
       --set-default NEXT_TELEMETRY_DISABLED 1 \
@@ -90,7 +92,11 @@ buildNpmPackage (finalAttrs: {
     runHook postInstall
   '';
 
-  passthru.nixUpdateArgs = [ "--version=branch" ];
+  # Ignore mobile-only `android-source-*` git tags when computing `0-unstable-YYYY-MM-DD`.
+  passthru.nixUpdateArgs = [
+    "--version=branch"
+    "--version-regex=^(0-unstable-.*)$"
+  ];
 
   meta = {
     description = "Self-hosted parcel and delivery tracker";
