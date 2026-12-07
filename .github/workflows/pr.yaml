@@ -63,5 +63,3 @@ jobs:
     with:
       container: ${{ matrix.container }}
       arches_json: ${{ toJson(matrix.arches) }}
-    secrets:
-      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}

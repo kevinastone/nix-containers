@@ -26,4 +26,4 @@ runs:
         name: nix-containers
         authToken: ${{ inputs.cachix-auth-token }}
         skipPush: ${{ inputs.skip-push == 'true' || inputs.cachix-auth-token == '' }}
-        pushFilter: "(-source$|-closure$|nixpkgs\\.tar\\.gz$)"
+        pushFilter: "(-source$|-closure(-info)?$|-npm-deps$|-go-modules$|-vendor$|-cargo-deps$|\\.(tar(\\.gz|\\.xz|\\.bz2|\\.zst)?|zip)$|stream-layered-image-|-customisation-layer$|-config\\.json$)"
