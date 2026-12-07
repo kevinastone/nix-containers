@@ -89,6 +89,7 @@ Prefer Jujutsu (`jj`) over `git` for all version-control operations (e.g., `jj s
     - `lib.nu`: Shared Nushell helpers (`linux-system`, `$GITHUB_OUTPUT` / `$GITHUB_STEP_SUMMARY` writers, temporary git worktrees, and exponential-backoff retries).
     - `ci/`:
       - `ci-matrix.nu`: Filters the build/push matrix against GHCR's `dev.nix-containers.drv.<arch>` annotations to skip unchanged containers.
+      - `discover-update-packages.nu`: Discovers custom container packages from `flake.lib.updatePackages` and emits the GitHub Actions matrix.
       - `flake-update-report.nu`: Diffs changed containers across branches/commits, renders `nvd` runtime closure changelogs, and syncs idempotent PR comments.
       - `push-multiarch.nu`: Stages multi-architecture OCI indexes by digest (`stage`) and promotes mutable tags atomically (`promote`) after signing/attestation.
       - `update-packages.nu`: Wrapper around `nix-update` with per-package fault isolation for custom container packages.
@@ -110,7 +111,7 @@ Prefer Jujutsu (`jj`) over `git` for all version-control operations (e.g., `jj s
     - `ci.yaml`: Main/dispatch CI/CD workflow that validates the flake, detects changed containers via `ci-matrix`, and fans out full build-and-publish pipelines (`_publish.yaml`).
     - `_build.yaml`: Read-only reusable workflow that builds and smoke-tests a container across its supported architectures (`amd64`/`arm64`) with `contents: read` (safe for fork PRs).
     - `_publish.yaml`: Reusable per-container publish workflow that calls `_build.yaml`, stages the multi-arch OCI index by digest, signs and attests provenance + per-arch SBOMs, and atomically promotes mutable tags on GHCR.
-    - `update-packages.yaml`: Weekly scheduled workflow that updates custom packages (`nix-update`) and opens/updates a PR with `nvd` runtime closure changelogs.
+    - `update-packages.yaml`: Weekly scheduled workflow that discovers custom packages and fans out into per-package matrix jobs (`nix-update`) to open/update a dedicated PR per package with `nvd` runtime closure changelogs.
 - `AGENTS.md`: Onboarding guidelines for developers and AI agents (this file).
 
 ---

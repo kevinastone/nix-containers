@@ -3,6 +3,12 @@ name: Update Custom Packages
 
 on:
   workflow_dispatch:
+    inputs:
+      package:
+        description: "Specific custom package to update (defaults to all)"
+        type: string
+        required: false
+        default: ""
   schedule:
     - cron: "23 5 * * 1" # Weekly on Monday at 05:23 UTC (after Renovate flake.lock window)
 
@@ -11,13 +17,46 @@ permissions:
 
 concurrency:
   group: update-packages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  update-packages:
-    name: Update Custom Packages
+  discover:
+    name: Discover Packages
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.discover.outputs.matrix }}
+      has_packages: ${{ steps.discover.outputs.has_packages }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Setup Nix
+        uses: ./.github/actions/setup-nix
+        with:
+          skip-push: "true"
+
+      - name: Discover custom packages
+        id: discover
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: nix run .#discover-update-packages -- --github-output "$GITHUB_OUTPUT" "$PACKAGE"
+
+  update:
+    name: Update ${{ matrix.package }}
+    needs: [discover]
+    if: needs.discover.outputs.has_packages == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.discover.outputs.matrix) }}
     permissions:
       contents: read
     steps:
@@ -32,17 +71,18 @@ jobs:
         with:
           skip-push: "true"
 
-      - name: Update custom packages
+      - name: Update ${{ matrix.package }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: nix run .#update-packages
+          PACKAGE: ${{ matrix.package }}
+        run: nix run .#update-packages -- "$PACKAGE"
 
       - name: Open or update Pull Request
         uses: ./.github/actions/open-update-pr
         with:
           app-id: ${{ vars.APP_ID }}
           app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
-          branch: chore/update-packages
+          branch: chore/update-package-${{ matrix.package }}
           paths: nix/
-          title: "chore(deps): update custom packages"
-          report-title: "Automated custom package update."
+          title: "chore(deps): update ${{ matrix.package }}"
+          report-title: "Automated custom package update for `${{ matrix.package }}`."

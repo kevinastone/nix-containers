@@ -44,4 +44,4 @@ The GitHub Actions workflows in [`.github/workflows/`](../.github/workflows/) ru
 ## Automated Dependency Maintenance
 
 - **Weekly Flake & Action Updates ([`.github/renovate.jsonc`](../.github/renovate.jsonc))**: Renovate updates `flake.lock`, SHA-pinned GitHub Actions, and runner version pins (`# renovate:` comments in Nix files).
-- **Custom Package Updates ([`.github/workflows/update-packages.yaml`](../.github/workflows/update-packages.yaml))**: Discovers local Nix packages (such as `tf-runner`) via `.#lib.updatePackageSpecs`, runs `nix-update` with per-package fault isolation, syncs the `README.md` catalog, and opens/updates a pull request containing `nvd` runtime closure changelogs (`flake-update-report`).
+- **Custom Package Updates ([`.github/workflows/update-packages.yaml`](../.github/workflows/update-packages.yaml))**: Discovers local Nix packages (such as `tf-runner`) via `.#lib.updatePackages`, fans out into per-package matrix jobs (`fail-fast: false`), runs `nix-update`, syncs the `README.md` catalog, and opens/updates an individual pull request per package containing `nvd` runtime closure changelogs (`flake-update-report`).

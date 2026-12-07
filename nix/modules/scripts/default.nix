@@ -48,6 +48,12 @@ in
           runtimeInputs = [ pkgs.regctl ];
         };
 
+        discover-update-packages = writeNuApplication {
+          name = "discover-update-packages";
+          file = ./ci/discover-update-packages.nu;
+          includes = sharedLib;
+        };
+
         flake-update-report = writeNuApplication {
           name = "flake-update-report";
           file = ./ci/flake-update-report.nu;
