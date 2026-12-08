@@ -2,9 +2,6 @@
 schemaVersion: "2.0.0"
 
 metadataTest:
-  envVars:
-    - key: "HOME"
-      value: "/tmp"
   exposedPorts: ["9222"]
 
 commandTests:

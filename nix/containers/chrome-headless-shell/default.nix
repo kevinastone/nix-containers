@@ -4,7 +4,10 @@
   containerTools,
 }:
 containerTools.buildLayeredImage {
-  imports = [ containerTools.mixins.catatonit ];
+  imports = [
+    containerTools.mixins.catatonit
+    containerTools.mixins.tmpHome
+  ];
 
   name = "chrome-headless-shell";
   tag = chrome-headless-shell.version;
@@ -22,11 +25,6 @@ containerTools.buildLayeredImage {
       "--use-angle=swiftshader"
       "--remote-debugging-port=9222"
       "--user-data-dir=/tmp/chrome"
-    ];
-    Env = [
-      "HOME=/tmp"
-      "XDG_CACHE_HOME=/tmp/.cache"
-      "XDG_CONFIG_HOME=/tmp/.config"
     ];
     ExposedPorts = {
       "9222/tcp" = { };

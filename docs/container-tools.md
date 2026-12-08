@@ -93,6 +93,7 @@ Because `buildLayeredImage` evaluates configurations with `lib.evalModules`, any
 | `containerTools.mixins.go` | Rebuilds `package` with `CGO_ENABLED=0` for a static pure-Go binary with no `glibc` runtime dependency (while reusing cached `go-modules`). |
 | `containerTools.mixins.servarr` | Imports `configDir` and `dotnet`, and appends `<NAME>__UPDATE__MECHANISM=External` and `<NAME>__UPDATE__AUTOMATICALLY=false` to `config.Env` (and verifies them in `structureTest`). |
 | `containerTools.mixins.shell` | Includes `bash`, `coreutils`, `/bin/sh`, and `/usr/bin/env`, marks the image as shell-enabled in the catalog, and verifies `/bin/sh` + `/usr/bin/env` in `structureTest`. |
+| `containerTools.mixins.tmpHome` | Sets `HOME=/tmp`, `XDG_CACHE_HOME=/tmp/.cache`, and `XDG_CONFIG_HOME=/tmp/.config` (`mkBefore`) for read-only rootfs containers that need a writable home/cache dir, and verifies them in `structureTest`. |
 | `containerTools.mixins.tzdata` | Imported by default; includes `tzdata` and sets `TZDIR` when `includeTzdata = true` (default). |
 
 ---

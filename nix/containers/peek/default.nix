@@ -12,6 +12,8 @@ let
   };
 in
 containerTools.buildLayeredImage {
+  imports = [ containerTools.mixins.tmpHome ];
+
   name = "peek";
   package = peek;
   category = "utilities";
@@ -26,9 +28,6 @@ containerTools.buildLayeredImage {
       "NEXT_TELEMETRY_DISABLED=1"
       "HOSTNAME=0.0.0.0"
       "PORT=3000"
-      "HOME=/tmp"
-      "XDG_CACHE_HOME=/tmp/.cache"
-      "XDG_CONFIG_HOME=/tmp/.config"
     ];
     ExposedPorts = {
       "3000/tcp" = { };

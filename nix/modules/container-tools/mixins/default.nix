@@ -7,5 +7,6 @@
   python = ./python.nix;
   servarr = ./servarr.nix;
   shell = ./shell.nix;
+  tmpHome = ./tmp-home.nix;
   tzdata = ./tzdata.nix;
 }

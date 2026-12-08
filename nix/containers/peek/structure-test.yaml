@@ -9,8 +9,6 @@ metadataTest:
       value: "0.0.0.0"
     - key: "PORT"
       value: "3000"
-    - key: "HOME"
-      value: "/tmp"
   exposedPorts: ["3000"]
 
 commandTests:
