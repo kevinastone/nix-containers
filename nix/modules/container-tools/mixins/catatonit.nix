@@ -36,7 +36,7 @@ in
   };
 
   config = {
-    meta.platforms = lib.mkOptionDefault lib.platforms.linux;
+    meta.platforms = lib.platforms.linux;
     contents = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.catatonit ];
     config.Entrypoint = lib.mkDefault defaultEntrypoint;
     extraCommands =

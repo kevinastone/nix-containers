@@ -14,7 +14,9 @@ let
     t:
     t.name == "listOf"
     || t.name == "separatedString"
-    || (t.name == "coercedTo" && isAdditiveType t.nestedTypes.finalType);
+    || t.name == "platforms"
+    || (t.name == "coercedTo" && isAdditiveType t.nestedTypes.finalType)
+    || (t.name == "nullOr" && t.nestedTypes.elemType.name == "platforms");
 
   wrapByType =
     t: val:

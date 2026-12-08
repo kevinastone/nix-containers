@@ -131,6 +131,29 @@ let
     };
   };
 
+  platformsType = lib.mkOptionType {
+    name = "platforms";
+    description = "list of Nix platforms (intersected across definitions)";
+    check = v: builtins.isList v && builtins.all builtins.isString v;
+    merge =
+      _loc: defs:
+      let
+        lists = map (d: d.value) defs;
+      in
+      lib.foldl' lib.intersectLists (builtins.head lists) (builtins.tail lists);
+  };
+
+  metaSubmodule = types.submodule {
+    freeformType = types.attrsOf types.raw;
+    options = {
+      platforms = mkOption {
+        type = types.nullOr platformsType;
+        default = null;
+        description = "Supported Nix platforms (intersected across modules, variants, and package/contents).";
+      };
+    };
+  };
+
   passthruSubmodule = types.submodule {
     freeformType = types.attrsOf types.raw;
     options = {
@@ -278,9 +301,9 @@ let
           description = "OCI image runtime configuration (Entrypoint, Cmd, Env, ExposedPorts, Volumes, Labels, User, WorkingDir).";
         };
         meta = mkOption {
-          type = types.attrsOf types.raw;
+          type = metaSubmodule;
           default = { };
-          description = "Additional derivation meta attributes.";
+          description = "Additional derivation meta attributes (meta.platforms intersects across definitions).";
         };
         passthru = mkOption {
           type = passthruSubmodule;

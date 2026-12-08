@@ -148,19 +148,30 @@ let
         }
       );
 
+      autoMeta = mkMeta {
+        inherit package description;
+        contents = mergedContents;
+      };
+
+      cleanMeta = removeAttrs meta [
+        "_module"
+        "platforms"
+      ];
+
+      finalMeta =
+        autoMeta
+        // cleanMeta
+        // lib.optionalAttrs (meta.platforms != null) {
+          platforms = lib.intersectLists autoMeta.platforms meta.platforms;
+        };
+
       cleanPassthru = removeAttrs passthru [
         "_module"
         "tests"
       ];
     in
     (dockerTools.buildLayeredImage builderArgs).overrideAttrs (old: {
-      meta =
-        (old.meta or { })
-        // mkMeta {
-          inherit package description;
-          contents = mergedContents;
-        }
-        // meta;
+      meta = (old.meta or { }) // finalMeta;
       passthru =
         (old.passthru or { })
         // cleanPassthru
