@@ -12,6 +12,11 @@ metadataTest:
   exposedPorts: ["3000"]
 
 commandTests:
+  - name: "psql version"
+    command: "psql"
+    args: ["--version"]
+    expectedOutput: ["psql \\(PostgreSQL\\)"]
+
   - name: "peek-migrate requires DATABASE_URL"
     command: "peek-migrate"
     exitCode: 1

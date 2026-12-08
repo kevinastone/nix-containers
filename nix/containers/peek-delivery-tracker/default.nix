@@ -1,26 +1,15 @@
 {
-  lib,
   containerTools,
-  makeBinaryWrapper,
-  nodejs-slim_26,
   peek-delivery-tracker,
-  postgres-js,
-  runCommand,
+  postgresql,
+  writeNuApplication,
 }:
 let
-  peek-migrate =
-    runCommand "peek-migrate"
-      {
-        nativeBuildInputs = [ makeBinaryWrapper ];
-      }
-      ''
-        mkdir -p "$out/share/peek-migrate" "$out/bin"
-        install -m 0644 ${./migrate.mjs} "$out/share/peek-migrate/migrate.mjs"
-        ln -s "${postgres-js}/lib/node_modules" "$out/share/peek-migrate/node_modules"
-
-        makeBinaryWrapper "${lib.getExe nodejs-slim_26}" "$out/bin/peek-migrate" \
-          --add-flags "$out/share/peek-migrate/migrate.mjs"
-      '';
+  peek-migrate = writeNuApplication {
+    name = "peek-migrate";
+    file = ./migrate.nu;
+    runtimeInputs = [ postgresql ];
+  };
 in
 containerTools.buildLayeredImage {
   imports = [ containerTools.mixins.tmpHome ];
@@ -30,6 +19,7 @@ containerTools.buildLayeredImage {
   description = "Self-hosted parcel and delivery tracker with runtime auth config and migration runner";
   contents = [
     peek-migrate
+    postgresql
   ];
   config = {
     Env = [
