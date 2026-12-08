@@ -1,14 +1,11 @@
 {
-  callPackage,
   containerTools,
   gitMinimal,
   gnupg,
   openssh,
   opentofu,
+  tf-runner,
 }:
-let
-  tf-runner = callPackage ./tf-runner.nix { };
-in
 containerTools.buildLayeredImage {
   imports = [
     containerTools.mixins.catatonit
