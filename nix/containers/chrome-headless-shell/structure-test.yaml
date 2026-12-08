@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://json.schemastore.org/container-structure-test.json
+schemaVersion: "2.0.0"
+
+metadataTest:
+  envVars:
+    - key: "HOME"
+      value: "/tmp"
+  exposedPorts: ["9222"]
+
+commandTests:
+  - name: "catatonit version"
+    command: "catatonit"
+    args: ["--version"]
+    expectedOutput: ["_catatonit"]
+
+  - name: "curl version"
+    command: "curl"
+    args: ["--version"]
+    expectedOutput: ["curl "]
+
+  - name: "chrome-headless-shell version"
+    command: "chrome-headless-shell"
+    args: ["--version"]
+    expectedOutput: ["Google Chrome for Testing "]
+
+  - name: "chrome-headless-shell renders HTML"
+    command: "chrome-headless-shell"
+    args: ["--no-sandbox", "--dump-dom", "data:text/html,<title>cdp-ready</title>"]
+    expectedOutput: ["<title>cdp-ready</title>"]

@@ -5,7 +5,7 @@
   ...
 }:
 let
-  chrome-headless-shell = pkgs.callPackage ./chrome-headless-shell.nix { };
+  chrome-headless-shell = pkgs.callPackage ../../chrome-headless-shell/chrome-headless-shell.nix { };
 in
 {
   # Peek spawns headless Chromium processes for parcel scraping; run catatonit
