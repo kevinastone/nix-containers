@@ -10,6 +10,7 @@ let
     "media"
     "monitoring"
     "networking"
+    "productivity"
     "security"
     "utilities"
   ];

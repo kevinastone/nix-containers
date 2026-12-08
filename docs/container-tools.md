@@ -37,7 +37,7 @@ Passing `package` automatically derives `name` (`package.pname`), `tag` (`packag
 | `package` | `nullOr package` | `null` | Primary package used to derive defaults and runtime `Entrypoint`. |
 | `name` | `str` | `package.pname` | OCI image repository name (`^[a-z0-9][a-z0-9._-]*$`, no `--`). |
 | `tag` | `nonEmptyStr` | `package.version` | Primary OCI image version tag (expanded into SemVer tags in CI). |
-| `category` | `enum` | `"utilities"` | Catalog grouping (`infrastructure`, `databases`, `networking`, `security`, `monitoring`, `media`, `utilities`). |
+| `category` | `enum` | `"utilities"` | Catalog grouping (`infrastructure`, `databases`, `networking`, `security`, `monitoring`, `media`, `productivity`, `utilities`). |
 | `description` | `nullOr str` | `package.meta.description` | Sets `org.opencontainers.image.description` and catalog summary. |
 | `source` | `nonEmptyStr` | Repo GitHub URL | Sets `org.opencontainers.image.source`. |
 | `documentation` | `nullOr nonEmptyStr` | Container `README.md` URL | Sets `org.opencontainers.image.documentation` (auto-derived from the container or variant `README.md` during discovery). |

@@ -5,6 +5,7 @@ const CATEGORIES = [
     {id: "security", title: "Security"}
     {id: "monitoring", title: "Monitoring & Hardware"}
     {id: "media", title: "Media & Downloads"}
+    {id: "productivity", title: "Productivity & Personal"}
     {id: "utilities", title: "Utilities"}
 ]
 

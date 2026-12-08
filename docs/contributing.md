@@ -38,7 +38,7 @@ just new <name>
 just new <name> --package <nixpkgs-attr> --category <category>
 ```
 
-Valid `category` values: `infrastructure`, `databases`, `networking`, `security`, `monitoring`, `media`, `utilities` (default).
+Valid `category` values: `infrastructure`, `databases`, `networking`, `security`, `monitoring`, `media`, `productivity`, `utilities` (default).
 
 `just new` creates `nix/containers/<name>/` (`default.nix`, `structure-test.yaml`, and `README.md`), syncs the root [README.md](../README.md) catalog, and formats the repository:
 

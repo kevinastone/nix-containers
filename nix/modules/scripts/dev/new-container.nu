@@ -43,7 +43,7 @@ def render-readme [name: string]: nothing -> string {
 def main [
     name: string # Container directory and image name (e.g. redis)
     --package (-p): string # Nixpkgs package attribute name (defaults to <name>)
-    --category (-c): string = "utilities" # Catalog category (infrastructure, databases, networking, security, monitoring, media, utilities)
+    --category (-c): string = "utilities" # Catalog category (infrastructure, databases, networking, security, monitoring, media, productivity, utilities)
     --containers-dir: path = "./nix/containers" # Base containers directory
 ] {
     if $name !~ '^[a-z0-9][a-z0-9._-]*$' {

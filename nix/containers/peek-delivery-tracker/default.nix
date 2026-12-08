@@ -15,7 +15,7 @@ containerTools.buildLayeredImage {
   imports = [ containerTools.mixins.tmpHome ];
 
   package = peek-delivery-tracker;
-  category = "utilities";
+  category = "productivity";
   description = "Self-hosted parcel and delivery tracker with runtime auth config and migration runner";
   contents = [
     peek-migrate
