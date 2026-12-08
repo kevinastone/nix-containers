@@ -8,6 +8,7 @@ let
   archDirs = {
     x86_64-linux = "chrome-headless-shell-linux64";
     aarch64-linux = "chrome-headless-shell-linux-arm64";
+    aarch64-darwin = "chrome-headless-shell-mac-arm64";
   };
   archDir =
     archDirs.${stdenv.hostPlatform.system}
