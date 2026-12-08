@@ -2,7 +2,6 @@
   lib,
   chrome-headless-shell,
   containerTools,
-  curlMinimal,
 }:
 containerTools.buildLayeredImage {
   imports = [ containerTools.mixins.catatonit ];
@@ -14,7 +13,6 @@ containerTools.buildLayeredImage {
   licenses = chrome-headless-shell.meta.license;
   contents = [
     chrome-headless-shell
-    curlMinimal
   ];
   catatonit.command = [ (lib.getExe chrome-headless-shell) ];
   config = {

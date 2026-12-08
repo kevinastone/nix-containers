@@ -8,11 +8,6 @@ metadataTest:
   exposedPorts: ["9222"]
 
 commandTests:
-  - name: "curl version"
-    command: "curl"
-    args: ["--version"]
-    expectedOutput: ["curl "]
-
   - name: "chrome-headless-shell version"
     command: "chrome-headless-shell"
     args: ["--version"]
