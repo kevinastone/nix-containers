@@ -68,26 +68,48 @@ function sleep(ms) {
 
 async function waitForGoTrue(sql, attempts = 60, delayMs = 2000) {
   console.log("Waiting for PostgreSQL and GoTrue auth schema migrations...");
+  let lastDetail = "";
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
       await sql.unsafe(GOTRUE_READY_SQL);
       return;
     } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
       if (attempt >= attempts) {
-        const detail = err instanceof Error ? err.message : String(err);
         console.error(
           `Timed out waiting for PostgreSQL / GoTrue auth schema after ${attempts} attempts: ${detail}`,
         );
         process.exit(1);
+      }
+      if (detail !== lastDetail) {
+        console.error(`Waiting (${attempt}/${attempts}): ${detail}`);
+        lastDetail = detail;
       }
       await sleep(delayMs);
     }
   }
 }
 
+function hasExplicitSsl(databaseUrl) {
+  if (process.env.PGSSLMODE) {
+    return true;
+  }
+  try {
+    const parsed = new URL(databaseUrl);
+    return (
+      parsed.searchParams.has("sslmode") || parsed.searchParams.has("ssl")
+    );
+  } catch {
+    return false;
+  }
+}
+
 async function runMigrations(databaseUrl, migrationFiles) {
   const sql = postgres(databaseUrl, {
     max: 1,
+    connect_timeout: 5,
+    // Match libpq/psql's default sslmode=prefer when not explicitly configured.
+    ...(hasExplicitSsl(databaseUrl) ? {} : { ssl: "prefer" }),
     onnotice: () => {},
   });
 
