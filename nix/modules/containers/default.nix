@@ -5,7 +5,6 @@
   ...
 }:
 let
-  repoRoot = toString ../../..;
   containersDir = ../../containers;
 
   containerDirs = builtins.attrNames (
@@ -35,20 +34,11 @@ let
       firstDrv
       ;
   };
-
-  updates = import ./updates.nix {
-    inherit lib repoRoot;
-  };
-
-  updatePackageSpecs = updates.mkUpdatePackageSpecs {
-    inherit activeContainers firstDrv;
-  };
 in
 {
   flake.lib = {
     containers = containerNames;
-    updatePackages = map (s: s.name) updatePackageSpecs;
-    inherit catalog ci updatePackageSpecs;
+    inherit catalog ci;
   };
 
   perSystem =
@@ -71,7 +61,7 @@ in
           ;
       };
 
-      inherit (discovered) allContainers availableContainers;
+      inherit (discovered) availableContainers;
     in
     {
       packages = availableContainers;
@@ -98,8 +88,6 @@ in
                 }
               ) activeContainers
             );
-
-        updatePackages = lib.optionalAttrs isLinux (updates.collectSystemUpdatePackages allContainers);
       };
     };
 }

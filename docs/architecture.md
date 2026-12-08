@@ -7,7 +7,8 @@
 ## Module Layout
 
 - **[`nix/modules/container-tools/`](../nix/modules/container-tools/default.nix)**: Evaluates container schemas (`schema.nix`, `eval.nix`), builds `/etc/passwd` + directory permissions (`rootfs.nix`), constructs OCI labels and runtime configs (`oci.nix`), wraps `dockerTools.buildLayeredImage` + `streamLayeredImage` (`build-image.nix`), and wires OCI/structure/restricted test suites (`tests/`).
-- **[`nix/modules/containers/`](../nix/modules/containers/default.nix)**: Auto-discovers `nix/containers/*/default.nix`, expands `variants` (`discovery.nix`), and exports `flake.lib.catalog` (`catalog.nix`), `flake.lib.ci` (`ci.nix`), and `flake.lib.updatePackageSpecs` (`updates.nix`).
+- **[`nix/modules/containers/`](../nix/modules/containers/default.nix)**: Auto-discovers `nix/containers/*/default.nix`, expands `variants` (`discovery.nix`), and exports `flake.lib.catalog` (`catalog.nix`) and `flake.lib.ci` (`ci.nix`).
+- **[`nix/modules/packages.nix`](../nix/modules/packages.nix)**: Loads custom packages from `nix/packages/` into `flake.overlays.packages` and exports `flake.lib.updatePackageSpecs`, `flake.lib.updatePackages`, and `legacyPackages.updatePackages` for `nix-update`.
 - **[`nix/modules/scripts/`](../nix/modules/scripts/default.nix)**: Nushell automation split between GitHub Actions workflows (`ci/`) and local maintainer tools (`dev/`).
 
 ---

@@ -76,14 +76,14 @@ Prefer Jujutsu (`jj`) over `git` for all version-control operations (e.g., `jj s
       - `run-tests.nu`: Nushell test runner (`passthru.test`) that loads the OCI archive once, executes every test in `passthru.tests` against `<runtime> <image>`, and removes the image on exit.
       - `test-oci.nu` / `test-structure.nu` / `test-restricted.nu`: Single-purpose tests for OCI labels, `container-structure-test` suites, and Kubernetes `restricted` Pod Security Standard enforcement.
   - `containers/`:
-    - `default.nix`: `flake-parts` module wiring container discovery, `catalog`, `ci`, and `updates` into `flake.lib` and `perSystem`.
+    - `default.nix`: `flake-parts` module wiring container discovery, `catalog`, and `ci` into `flake.lib` and `perSystem`.
     - `discovery.nix`: Auto-discovers `nix/containers/*/default.nix`, expands `variants`, and filters by `meta.platforms`.
     - `catalog.nix`: Computes `flake.lib.catalog` (`docPath`, `recipePath`, `platforms`, `description`).
     - `ci.nix`: GitHub Actions runner pins (`ubuntuRunnerVersion`), SemVer tag expansion, and `flake.lib.ci`.
-    - `updates.nix`: Custom package discovery (`flake.lib.updatePackageSpecs` and `legacyPackages.updatePackages`) for `nix-update`.
   - `devshell.nix`: `flake-parts` module configuring `devShells.default`.
   - `nixpkgs.nix`: `flake-parts` module configuring `perSystem` `pkgs` (`allowUnfreePredicate` and `flake.overlays`).
   - `nushell.nix`: `flake-parts` module defining `flake.overlays.nushell` (`pkgs.writeNuApplication`) and exposing `writeNuApplication` via `perSystem` `_module.args`.
+  - `packages.nix`: `flake-parts` module defining `flake.overlays.packages` from `nix/packages/` and exposing updatable local packages (`flake.lib.updatePackageSpecs`, `flake.lib.updatePackages`, `legacyPackages.updatePackages`) for `nix-update`.
   - `scripts/`:
     - `default.nix`: `flake-parts` module exposing CI and dev CLI packages plus `checks.readme-catalog`.
     - `lib.nu`: Shared Nushell helpers (`linux-system`, `$GITHUB_OUTPUT` / `$GITHUB_STEP_SUMMARY` writers, temporary git worktrees, and exponential-backoff retries).

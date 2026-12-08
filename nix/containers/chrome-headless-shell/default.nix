@@ -1,5 +1,4 @@
 {
-  lib,
   chrome-headless-shell,
   containerTools,
 }:
@@ -9,15 +8,9 @@ containerTools.buildLayeredImage {
     containerTools.mixins.tmpHome
   ];
 
-  name = "chrome-headless-shell";
-  tag = chrome-headless-shell.version;
+  package = chrome-headless-shell;
   category = "utilities";
   description = "Minimal headless Chromium (Chrome for Testing) with DevTools Protocol (CDP)";
-  licenses = chrome-headless-shell.meta.license;
-  contents = [
-    chrome-headless-shell
-  ];
-  catatonit.command = [ (lib.getExe chrome-headless-shell) ];
   config = {
     Cmd = [
       "--no-sandbox"
