@@ -31,14 +31,14 @@ ghcr.io/kevinastone/nix-containers/<image>:<tag>
 All images support `linux/amd64` and `linux/arm64` unless noted otherwise (📦 GHCR image · ❄️ Nix recipe · 👤 Non-root · 🔒 Read-only root · 💻 Shell included).
 
 <!-- BEGIN:CONTAINER_CATALOG -->
-### Infrastructure & Identity
+### 🏗️ Infrastructure & Identity
 
 | Container | Features | Description |
 | :--- | :---: | :--- |
 | [`keycloak`](nix/containers/keycloak/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/keycloak "GHCR image") [❄️](nix/containers/keycloak/default.nix "Nix recipe") | 👤 🔒 💻 | Identity and access management for modern applications and services |
 | [`opentofu-runner`](nix/containers/opentofu-runner/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/opentofu-runner "GHCR image") [❄️](nix/containers/opentofu-runner/default.nix "Nix recipe") | 👤 🔒 💻 | Flux Tofu Controller runner with OpenTofu |
 
-### Networking
+### 🌐 Networking
 
 | Container | Features | Description |
 | :--- | :---: | :--- |
@@ -46,7 +46,7 @@ All images support `linux/amd64` and `linux/arm64` unless noted otherwise (📦 
 | [`iperf3`](nix/containers/iperf3/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/iperf3 "GHCR image") [❄️](nix/containers/iperf3/default.nix "Nix recipe") | 👤 🔒 | Tool to measure IP bandwidth using UDP or TCP |
 | [`unbound`](nix/containers/unbound/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/unbound "GHCR image") [❄️](nix/containers/unbound/default.nix "Nix recipe") | 👤 🔒 | Validating, recursive, and caching DNS resolver |
 
-### Monitoring & Hardware
+### 📊 Monitoring & Hardware
 
 | Container | Features | Description |
 | :--- | :---: | :--- |
@@ -54,7 +54,7 @@ All images support `linux/amd64` and `linux/arm64` unless noted otherwise (📦 
 | [`nut`](nix/containers/nut/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/nut "GHCR image") [❄️](nix/containers/nut/default.nix "Nix recipe") | 🔒 💻 | Network UPS Tools |
 | [`prometheus-nut-exporter`](nix/containers/prometheus-nut-exporter/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/prometheus-nut-exporter "GHCR image") [❄️](nix/containers/prometheus-nut-exporter/default.nix "Nix recipe") | 👤 🔒 | Prometheus exporter for Network UPS Tools |
 
-### Media & Downloads
+### 🎬 Media & Downloads
 
 | Container | Features | Description |
 | :--- | :---: | :--- |
@@ -72,14 +72,14 @@ All images support `linux/amd64` and `linux/arm64` unless noted otherwise (📦 
 | [`tautulli`](nix/containers/tautulli/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/tautulli "GHCR image") [❄️](nix/containers/tautulli/default.nix "Nix recipe") | 👤 🔒 | Python based monitoring and tracking tool for Plex Media Server |
 | [`transmission`](nix/containers/transmission/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/transmission "GHCR image") [❄️](nix/containers/transmission/default.nix "Nix recipe") | 👤 🔒 | Fast, easy and free BitTorrent client |
 
-### Productivity & Personal
+### 📋 Productivity & Personal
 
 | Container | Features | Description |
 | :--- | :---: | :--- |
 | [`peek-delivery-tracker`](nix/containers/peek-delivery-tracker/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/peek-delivery-tracker "GHCR image") [❄️](nix/containers/peek-delivery-tracker/default.nix "Nix recipe") | 👤 🔒 | Self-hosted parcel and delivery tracker with runtime auth config and migration runner |
 | ↳ [`peek-delivery-tracker-chrome-shell`](nix/containers/peek-delivery-tracker/chrome-shell/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/peek-delivery-tracker-chrome-shell "GHCR image") [❄️](nix/containers/peek-delivery-tracker/chrome-shell/default.nix "Nix recipe") | 👤 🔒 | Self-hosted parcel and delivery tracker with bundled headless Chromium |
 
-### Utilities
+### 🧰 Utilities
 
 | Container | Features | Description |
 | :--- | :---: | :--- |

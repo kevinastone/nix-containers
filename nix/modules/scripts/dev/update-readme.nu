@@ -1,12 +1,12 @@
 const CATEGORIES = [
-    {id: "infrastructure", title: "Infrastructure & Identity"}
-    {id: "databases", title: "Databases & Storage"}
-    {id: "networking", title: "Networking"}
-    {id: "security", title: "Security"}
-    {id: "monitoring", title: "Monitoring & Hardware"}
-    {id: "media", title: "Media & Downloads"}
-    {id: "productivity", title: "Productivity & Personal"}
-    {id: "utilities", title: "Utilities"}
+    {id: "infrastructure", title: "🏗️ Infrastructure & Identity"}
+    {id: "databases", title: "🗄️ Databases & Storage"}
+    {id: "networking", title: "🌐 Networking"}
+    {id: "security", title: "🛡️ Security"}
+    {id: "monitoring", title: "📊 Monitoring & Hardware"}
+    {id: "media", title: "🎬 Media & Downloads"}
+    {id: "productivity", title: "📋 Productivity & Personal"}
+    {id: "utilities", title: "🧰 Utilities"}
 ]
 
 const DEFAULT_PLATFORMS = ["linux/amd64", "linux/arm64"]
