@@ -1,14 +1,14 @@
 {
   containerTools,
   peek-delivery-tracker,
-  postgresql,
+  psql,
   writeNuApplication,
 }:
 let
   peek-migrate = writeNuApplication {
     name = "peek-migrate";
     file = ./migrate.nu;
-    runtimeInputs = [ postgresql ];
+    runtimeInputs = [ psql ];
   };
 in
 containerTools.buildLayeredImage {
@@ -19,7 +19,7 @@ containerTools.buildLayeredImage {
   description = "Self-hosted parcel and delivery tracker with runtime auth config and migration runner";
   contents = [
     peek-migrate
-    postgresql
+    psql
   ];
   config = {
     Env = [
