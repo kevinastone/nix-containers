@@ -16,6 +16,7 @@ let
 in
 runCommand "chrome-headless-shell-${version}"
   {
+    inherit version;
     meta = {
       description = "Chrome Headless Shell from Playwright's Chrome for Testing build";
       homepage = "https://developer.chrome.com/docs/chromium/chrome-for-testing";
