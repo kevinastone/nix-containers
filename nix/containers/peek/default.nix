@@ -1,13 +1,11 @@
 {
   lib,
-  callPackage,
   containerTools,
+  peek,
   postgresql,
   writeNuApplication,
 }:
 let
-  peek = callPackage ./peek.nix { };
-
   peek-migrate = writeNuApplication {
     name = "peek-migrate";
     file = ./migrate.nu;
