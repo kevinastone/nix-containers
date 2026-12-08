@@ -116,11 +116,17 @@ def main [
             | where { ($in !~ '-closure-info$') and ($in !~ '-config\.json$') }
         )
         let top_deps = (
-            ^nix path-info -sSh ...$store_paths
+            ^nix path-info -sS ...$store_paths
             | lines
-            | reverse
+            | parse --regex '^(?<path>\S+)\s+(?<nar>\d+)\s+(?<closure>\d+)$'
+            | update nar { into int | into filesize }
+            | update closure { into int | into filesize }
+            | sort-by nar --reverse
             | first 15
-            | str join "\n"
+            | update path { $"`($in)`" }
+            | select nar closure path
+            | rename "NAR Size" "Closure" "Store Path"
+            | to md
         )
 
         let title = if $arch != "" { $"`($container)` \(`($arch)`\)" } else { $"`($container)`" }
@@ -144,11 +150,9 @@ def main [
             $"| Runtime Store Paths | `($store_paths | length)` |"
             ""
             "<details>"
-            "<summary>Top runtime store dependencies (<code>nix path-info -sSh</code>)</summary>"
+            "<summary>Top runtime store dependencies by NAR size (<code>nix path-info -sS</code>)</summary>"
             ""
-            "```text"
             $top_deps
-            "```"
             ""
             "</details>"
             ...$nvd_lines
