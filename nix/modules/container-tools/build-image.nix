@@ -84,7 +84,7 @@ let
         ++ lib.optional includeCaCerts dockerTools.caCertificates
         ++ lib.optional (package != null) package;
 
-      mergedContents = lib.unique (baseContents ++ contents);
+      mergedContents = baseContents ++ contents;
 
       mergedConfig = oci.mkConfig {
         inherit
@@ -109,7 +109,7 @@ let
           inherit (fs) extraCommands fakeRootCommands;
         }
         // lib.optionalAttrs (mergedContents != [ ]) {
-          contents = mergedContents;
+          contents = lib.unique mergedContents;
         };
 
       closure = pkgs.closureInfo {

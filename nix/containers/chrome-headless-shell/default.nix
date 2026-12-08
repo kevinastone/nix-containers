@@ -33,5 +33,4 @@ containerTools.buildLayeredImage {
     };
   };
   structureTest = ./structure-test.yaml;
-  meta.platforms = chrome-headless-shell.meta.platforms;
 }
