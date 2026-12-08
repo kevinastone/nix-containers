@@ -8,11 +8,6 @@ metadataTest:
   exposedPorts: ["9222"]
 
 commandTests:
-  - name: "catatonit version"
-    command: "catatonit"
-    args: ["--version"]
-    expectedOutput: ["_catatonit"]
-
   - name: "curl version"
     command: "curl"
     args: ["--version"]

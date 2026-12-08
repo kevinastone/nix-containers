@@ -1,15 +1,12 @@
 {
   lib,
-  stdenv,
-  callPackage,
-  catatonit,
+  chrome-headless-shell,
   containerTools,
   curlMinimal,
 }:
-let
-  chrome-headless-shell = callPackage ./chrome-headless-shell.nix { };
-in
 containerTools.buildLayeredImage {
+  imports = [ containerTools.mixins.catatonit ];
+
   name = "chrome-headless-shell";
   tag = chrome-headless-shell.version;
   category = "utilities";
@@ -18,15 +15,9 @@ containerTools.buildLayeredImage {
   contents = [
     chrome-headless-shell
     curlMinimal
-  ]
-  ++ lib.optionals stdenv.hostPlatform.isLinux [ catatonit ];
+  ];
+  catatonit.command = [ (lib.getExe chrome-headless-shell) ];
   config = {
-    # Run catatonit as PID 1 to reap orphaned Chromium renderer/GPU helper processes.
-    Entrypoint = [
-      "/bin/catatonit"
-      "--"
-      (lib.getExe chrome-headless-shell)
-    ];
     Cmd = [
       "--no-sandbox"
       "--use-gl=angle"

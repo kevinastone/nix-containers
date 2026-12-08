@@ -25,6 +25,7 @@
         ./nix/modules/devshell.nix
         ./nix/modules/nixpkgs.nix
         ./nix/modules/nushell.nix
+        ./nix/modules/packages.nix
         ./nix/modules/scripts
         ./nix/modules/treefmt.nix
       ];
