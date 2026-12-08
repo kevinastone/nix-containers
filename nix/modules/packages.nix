@@ -1,7 +1,8 @@
+{ lib, ... }:
 {
   flake.overlays.packages =
     final: _prev:
-    final.lib.packagesFromDirectoryRecursive {
+    lib.packagesFromDirectoryRecursive {
       inherit (final) callPackage;
       directory = ../packages;
     };
