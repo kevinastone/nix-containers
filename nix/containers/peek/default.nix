@@ -1,5 +1,4 @@
 {
-  lib,
   containerTools,
   peek,
   postgresql,
@@ -36,7 +35,6 @@ containerTools.buildLayeredImage {
     };
   };
   structureTest = ./structure-test.yaml;
-  meta.platforms = lib.platforms.linux;
 
   variants.chrome-shell = ./chrome-shell;
 }

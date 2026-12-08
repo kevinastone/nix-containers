@@ -103,6 +103,5 @@ buildNpmPackage (finalAttrs: {
     homepage = "https://github.com/plhery/peek-delivery-tracker";
     license = lib.licenses.agpl3Only;
     mainProgram = "peek";
-    platforms = lib.platforms.linux;
   };
 })
