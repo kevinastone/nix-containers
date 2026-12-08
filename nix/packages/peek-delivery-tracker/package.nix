@@ -9,7 +9,7 @@
   nodejs-slim_26,
 }:
 buildNpmPackage (finalAttrs: {
-  pname = "peek";
+  pname = "peek-delivery-tracker";
   # Upstream deploys the web app from `main` without semver tags (tags are mobile-only).
   # Maintained automatically via `update-packages.yaml` using `nix-update --version=branch`,
   # which bumps `version`, `rev`, `src.hash`, and `npmDepsHash`.
@@ -17,7 +17,7 @@ buildNpmPackage (finalAttrs: {
 
   src = fetchFromGitHub {
     owner = "plhery";
-    repo = "peek-delivery-tracker";
+    repo = finalAttrs.pname;
     rev = "99a1de5019f21a4e8f13375abf42eb8797564202";
     hash = "sha256-R5ku4X1zreZRvcLavuhDI340wNJgHcG/lQ2qttZbdHk=";
   };

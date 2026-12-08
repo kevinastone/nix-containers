@@ -1,6 +1,6 @@
 {
   containerTools,
-  peek,
+  peek-delivery-tracker,
   postgresql,
   writeNuApplication,
 }:
@@ -14,8 +14,7 @@ in
 containerTools.buildLayeredImage {
   imports = [ containerTools.mixins.tmpHome ];
 
-  name = "peek";
-  package = peek;
+  package = peek-delivery-tracker;
   category = "utilities";
   description = "Self-hosted parcel and delivery tracker with runtime auth config and migration runner";
   contents = [

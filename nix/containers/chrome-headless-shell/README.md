@@ -8,7 +8,7 @@ A minimal, shell-less, non-root (`65532:65532`), read-only-root-compatible OCI i
 
 ## Usage
 
-Designed as a Kubernetes pod sidecar sharing pod loopback (`127.0.0.1:9222`) with an application container (such as [`peek`](../peek/README.md) via `TRACKING_CHROMIUM_CDP_URL=http://127.0.0.1:9222`):
+Designed as a Kubernetes pod sidecar sharing pod loopback (`127.0.0.1:9222`) with an application container (such as [`peek-delivery-tracker`](../peek-delivery-tracker/README.md) via `TRACKING_CHROMIUM_CDP_URL=http://127.0.0.1:9222`):
 
 ```bash
 docker run --rm --shm-size=1g \

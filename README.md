@@ -78,8 +78,8 @@ All images support `linux/amd64` and `linux/arm64` unless noted otherwise (📦 
 | :--- | :---: | :--- |
 | [`busybox`](nix/containers/busybox/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/busybox "GHCR image") [❄️](nix/containers/busybox/default.nix "Nix recipe") | 👤 🔒 | Tiny versions of common UNIX utilities in a single small executable |
 | [`chrome-headless-shell`](nix/containers/chrome-headless-shell/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/chrome-headless-shell "GHCR image") [❄️](nix/containers/chrome-headless-shell/default.nix "Nix recipe") | 👤 🔒 | Minimal headless Chromium (Chrome for Testing) with DevTools Protocol (CDP) |
-| [`peek`](nix/containers/peek/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/peek "GHCR image") [❄️](nix/containers/peek/default.nix "Nix recipe") | 👤 🔒 | Self-hosted parcel and delivery tracker with runtime auth config and migration runner |
-| ↳ [`peek-chrome-shell`](nix/containers/peek/chrome-shell/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/peek-chrome-shell "GHCR image") [❄️](nix/containers/peek/chrome-shell/default.nix "Nix recipe") | 👤 🔒 | Self-hosted parcel and delivery tracker with bundled headless Chromium |
+| [`peek-delivery-tracker`](nix/containers/peek-delivery-tracker/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/peek-delivery-tracker "GHCR image") [❄️](nix/containers/peek-delivery-tracker/default.nix "Nix recipe") | 👤 🔒 | Self-hosted parcel and delivery tracker with runtime auth config and migration runner |
+| ↳ [`peek-delivery-tracker-chrome-shell`](nix/containers/peek-delivery-tracker/chrome-shell/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/peek-delivery-tracker-chrome-shell "GHCR image") [❄️](nix/containers/peek-delivery-tracker/chrome-shell/default.nix "Nix recipe") | 👤 🔒 | Self-hosted parcel and delivery tracker with bundled headless Chromium |
 <!-- END:CONTAINER_CATALOG -->
 
 ---
