@@ -11,7 +11,7 @@
 
   config = {
     description = "Self-hosted parcel and delivery tracker with bundled headless Chromium";
-    contents = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    contents = [
       pkgs.chrome-headless-shell
     ];
     config = {
