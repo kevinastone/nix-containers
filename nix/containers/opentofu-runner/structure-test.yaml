@@ -18,11 +18,6 @@ commandTests:
     args: ["--help"]
     expectedError: ["grpc-port"]
 
-  - name: "catatonit version"
-    command: "catatonit"
-    args: ["--version"]
-    expectedOutput: ["_catatonit"]
-
   - name: "git version"
     command: "git"
     args: ["--version"]

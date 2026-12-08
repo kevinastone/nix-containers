@@ -1,8 +1,5 @@
 {
-  lib,
-  stdenv,
   callPackage,
-  catatonit,
   containerTools,
   gitMinimal,
   gnupg,
@@ -13,7 +10,10 @@ let
   tf-runner = callPackage ./tf-runner.nix { };
 in
 containerTools.buildLayeredImage {
-  imports = [ containerTools.mixins.shell ];
+  imports = [
+    containerTools.mixins.catatonit
+    containerTools.mixins.shell
+  ];
   name = "opentofu-runner";
   package = tf-runner;
   extraTags = [ "${tf-runner.version}-tofu${opentofu.version}" ];
@@ -25,14 +25,8 @@ containerTools.buildLayeredImage {
     gnupg
     openssh
     opentofu
-  ]
-  ++ lib.optionals stdenv.hostPlatform.isLinux [ catatonit ];
+  ];
   config = {
-    Entrypoint = [
-      "/bin/catatonit"
-      "--"
-      (lib.getExe tf-runner)
-    ];
     Env = [
       "GNUPGHOME=/tmp"
     ];
@@ -41,5 +35,4 @@ containerTools.buildLayeredImage {
     };
   };
   structureTest = ./structure-test.yaml;
-  meta.platforms = lib.platforms.linux;
 }

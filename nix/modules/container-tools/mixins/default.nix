@@ -1,4 +1,5 @@
 {
+  catatonit = ./catatonit.nix;
   configDir = ./config-dir.nix;
   dinit = ./dinit.nix;
   dotnet = ./dotnet.nix;

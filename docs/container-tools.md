@@ -85,6 +85,7 @@ Because `buildLayeredImage` evaluates configurations with `lib.evalModules`, any
 
 | Mixin | Effect |
 | :--- | :--- |
+| `containerTools.mixins.catatonit` | Includes `catatonit`, restricts `meta.platforms` to Linux (`mkDefault`), wraps `config.Entrypoint` with `/bin/catatonit [extraArgs...] -- [command...]` (defaulting `catatonit.command` to `[ (lib.getExe package) ]`), and verifies it in `structureTest`. |
 | `containerTools.mixins.configDir` | Creates `/config` (`dirs."/config"`), sets `WorkingDir = "/config"` (`mkDefault`) and `Volumes."/config"`, and verifies them in `structureTest`. |
 | `containerTools.mixins.dinit` | Includes `dinit`, generates and validates (`dinit-check`) immutable service definitions from `dinit.services`, configures `dinit --container` as PID 1 (`socketPath` defaulting to `/tmp/dinitctl`), and verifies them in `structureTest`. |
 | `containerTools.mixins.python` | Appends `PYTHONDONTWRITEBYTECODE=1` and `PYTHONUNBUFFERED=1` to `config.Env` (and verifies them in `structureTest`). |

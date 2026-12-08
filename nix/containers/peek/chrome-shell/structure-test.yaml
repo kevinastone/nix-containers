@@ -2,11 +2,6 @@
 schemaVersion: "2.0.0"
 
 commandTests:
-  - name: "catatonit version"
-    command: "catatonit"
-    args: ["--version"]
-    expectedOutput: ["_catatonit"]
-
   - name: "chrome-headless-shell version"
     command: "chrome-headless-shell"
     args: ["--version"]
