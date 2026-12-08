@@ -14,21 +14,6 @@ metadataTest:
   exposedPorts: ["3000"]
 
 commandTests:
-  - name: "catatonit version"
-    command: "catatonit"
-    args: ["--version"]
-    expectedOutput: ["_catatonit"]
-
-  - name: "chrome-headless-shell version"
-    command: "chrome-headless-shell"
-    args: ["--version"]
-    expectedOutput: ["Google Chrome for Testing "]
-
-  - name: "chrome-headless-shell renders HTML"
-    command: "chrome-headless-shell"
-    args: ["--no-sandbox", "--dump-dom", "data:text/html,<title>peek-ready</title>"]
-    expectedOutput: ["<title>peek-ready</title>"]
-
   - name: "psql version"
     command: "psql"
     args: ["--version"]

@@ -3,8 +3,11 @@
 - **Image**: `ghcr.io/kevinastone/nix-containers/peek`
 - **Recipe**: [default.nix](default.nix)
 - **Tests**: [structure-test.yaml](structure-test.yaml)
+- **Variants**: [`peek-chrome-shell`](chrome-shell/README.md) — bundles `chrome-headless-shell` and `catatonit` for deployments without a remote Chromium service
 
-A minimal, non-root (`65532:65532`), read-only-root-compatible OCI image for [Peek](https://github.com/plhery/peek-delivery-tracker), built from upstream source with Nix (`nodejs_26` / `nodejs-slim_26`), bundled with `chrome-headless-shell`, `catatonit`, `psql`, upstream SQL migrations, and the `peek-migrate` runner.
+A minimal, non-root (`65532:65532`), read-only-root-compatible OCI image for [Peek](https://github.com/plhery/peek-delivery-tracker), built from upstream source with Nix (`nodejs_26` / `nodejs-slim_26`), bundled with `psql`, upstream SQL migrations, and the `peek-migrate` runner.
+
+For browser-backed carrier lookups, connect to a remote Chromium instance via `TRACKING_CHROMIUM_CDP_URL` (e.g. `http://127.0.0.1:9222` or a `ws://` DevTools endpoint) rather than bundling Chromium in the image.
 
 ## Patches & Additions
 
