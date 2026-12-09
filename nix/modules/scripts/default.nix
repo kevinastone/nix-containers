@@ -76,10 +76,7 @@ in
           name = "update-packages";
           file = ./ci/update-packages.nu;
           includes = sharedLib;
-          runtimeInputs = with pkgs; [
-            git
-            nix-update
-          ];
+          runtimeInputs = [ pkgs.git ];
         };
       };
 

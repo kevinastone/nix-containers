@@ -3,6 +3,7 @@
   buildNpmPackage,
   fetchFromGitHub,
   makeBinaryWrapper,
+  nix-update-script,
   # Full nodejs_26 (including npm) is required by buildNpmPackage at build time;
   # nodejs-slim_26 is used at runtime so the final OCI image omits npm/build tooling.
   nodejs_26,
@@ -93,10 +94,12 @@ buildNpmPackage (finalAttrs: {
   '';
 
   # Ignore mobile-only `android-source-*` git tags when computing `0-unstable-YYYY-MM-DD`.
-  passthru.nixUpdateArgs = [
-    "--version=branch"
-    "--version-regex=^(0-unstable-.*)$"
-  ];
+  passthru.updateScript = nix-update-script {
+    extraArgs = [
+      "--version=branch"
+      "--version-regex=^(0-unstable-.*)$"
+    ];
+  };
 
   meta = {
     description = "Self-hosted parcel and delivery tracker";

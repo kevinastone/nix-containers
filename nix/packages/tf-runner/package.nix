@@ -2,6 +2,7 @@
   lib,
   buildGoModule,
   fetchFromGitHub,
+  nix-update-script,
 }:
 buildGoModule (finalAttrs: {
   pname = "tf-runner";
@@ -32,6 +33,10 @@ buildGoModule (finalAttrs: {
   postInstall = ''
     mv $out/bin/runner $out/bin/tf-runner
   '';
+
+  passthru.updateScript = nix-update-script {
+    extraArgs = [ "--use-github-releases" ];
+  };
 
   meta = {
     description = "Flux Tofu Controller runner";

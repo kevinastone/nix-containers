@@ -83,7 +83,7 @@ Prefer Jujutsu (`jj`) over `git` for all version-control operations (e.g., `jj s
   - `devshell.nix`: `flake-parts` module configuring `devShells.default`.
   - `nixpkgs.nix`: `flake-parts` module configuring `perSystem` `pkgs` (`allowUnfreePredicate` and `flake.overlays`).
   - `nushell.nix`: `flake-parts` module defining `flake.overlays.nushell` (`pkgs.writeNuApplication`) and exposing `writeNuApplication` via `perSystem` `_module.args`.
-  - `packages.nix`: `flake-parts` module defining `flake.overlays.packages` from `nix/packages/` and exposing updatable local packages (`flake.lib.updatePackageSpecs`, `flake.lib.updatePackages`, `legacyPackages.updatePackages`) for `nix-update`.
+  - `packages.nix`: `flake-parts` module defining `flake.overlays.packages` from `nix/packages/` and exposing packages declaring `passthru.updateScript` (`flake.lib.updatePackages`, `legacyPackages.updatePackages`, `legacyPackages.updateRunners`).
   - `scripts/`:
     - `default.nix`: `flake-parts` module exposing CI and dev CLI packages plus `checks.readme-catalog`.
     - `lib.nu`: Shared Nushell helpers (`linux-system`, `$GITHUB_OUTPUT` / `$GITHUB_STEP_SUMMARY` writers, temporary git worktrees, and exponential-backoff retries).
@@ -92,7 +92,7 @@ Prefer Jujutsu (`jj`) over `git` for all version-control operations (e.g., `jj s
       - `discover-update-packages.nu`: Discovers custom container packages from `flake.lib.updatePackages` and emits the GitHub Actions matrix.
       - `flake-update-report.nu`: Diffs changed containers across branches/commits, renders `nvd` runtime closure changelogs, and syncs idempotent PR comments.
       - `push-multiarch.nu`: Stages multi-architecture OCI indexes by digest (`stage`) and promotes mutable tags atomically (`promote`) after signing/attestation.
-      - `update-packages.nu`: Wrapper around `nix-update` with per-package fault isolation for custom container packages.
+      - `update-packages.nu`: Runs each custom package's `passthru.updateScript` (with `passthru.tests` verification and per-package fault isolation).
     - `dev/`:
       - `inspect-image.nu`: Validates `dive --ci` layer efficiency, summarizes sizes and top runtime store paths (`nix path-info`), and diffs closures vs `main` with `nvd`.
       - `new-container.nu`: Scaffolds `nix/containers/<name>/{default.nix,structure-test.yaml,README.md}`.
