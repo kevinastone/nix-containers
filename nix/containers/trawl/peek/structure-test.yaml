@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://json.schemastore.org/container-structure-test.json
+schemaVersion: "2.0.0"
+
+metadataTest:
+  envVars:
+    - key: "LOG_LEVEL"
+      value: "warn"
+    - key: "BROWSER_BLOCK_ADS"
+      value: "false"
+
+commandTests:
+  - name: "Python OCR/ONNX runtime and YOLOX-M model load"
+    command: "/opt/zto-ocr/bin/python"
+    args:
+      - "-c"
+      - "import ddddocr, rapidocr_onnxruntime, cv2, onnxruntime; onnxruntime.InferenceSession('/opt/recaptcha-image/yolox_m.onnx'); print('ocr-ready')"
+    expectedOutput: ["ocr-ready"]
+
+fileExistenceTests:
+  - name: "USPS tracking carrier helper"
+    path: "/share/trawl/packages/tiers/src/utils/usps-tracking.mjs"
+    shouldExist: true
+
+  - name: "YOLOX-M ONNX model"
+    path: "/opt/recaptcha-image/yolox_m.onnx"
+    shouldExist: true
