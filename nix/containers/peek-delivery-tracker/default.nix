@@ -1,15 +1,25 @@
 {
+  lib,
   containerTools,
+  makeBinaryWrapper,
+  nodejs-slim_26,
   peek-delivery-tracker,
   psql,
-  writeNuApplication,
+  runCommand,
 }:
 let
-  peek-migrate = writeNuApplication {
-    name = "peek-migrate";
-    file = ./migrate.nu;
-    runtimeInputs = [ psql ];
-  };
+  peek-migrate =
+    runCommand "peek-migrate"
+      {
+        nativeBuildInputs = [ makeBinaryWrapper ];
+        meta.mainProgram = "peek-migrate";
+      }
+      ''
+        mkdir -p "$out/bin"
+        makeBinaryWrapper "${lib.getExe nodejs-slim_26}" "$out/bin/peek-migrate" \
+          --add-flags "${./migrate.mjs}" \
+          --prefix PATH : "${lib.makeBinPath [ psql ]}"
+      '';
 in
 containerTools.buildLayeredImage {
   imports = [ containerTools.mixins.tmpHome ];

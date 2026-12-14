@@ -12,7 +12,7 @@ For browser-backed carrier lookups, connect to a remote Chromium instance via `T
 ## Additions
 
 - **[derive-supabase-keys.mjs](../../packages/peek-delivery-tracker/derive-supabase-keys.mjs):** Preloaded via `node --import` before `server.js` so that when `JWT_SECRET` is provided (e.g. from a cluster secret generator) and `SUPABASE_PUBLISHABLE_KEY` / `SUPABASE_SERVICE_ROLE_KEY` are unset, the `anon` and `service_role` HS256 JWTs are deterministically derived at startup. Explicit `SUPABASE_*_KEY` values always take precedence.
-- **`peek-migrate` ([migrate.nu](migrate.nu)):** Standalone Nushell migration runner packaged at `/bin/peek-migrate` that waits for GoTrue's `auth` schema, serializes concurrent startups with a PostgreSQL advisory lock, and applies unapplied SQL files from `/share/peek/supabase/migrations` atomically.
+- **`peek-migrate` ([migrate.mjs](migrate.mjs)):** Standalone Node.js migration runner packaged at `/bin/peek-migrate` that waits for GoTrue's `auth` schema, serializes concurrent startups with a PostgreSQL advisory lock, and applies unapplied SQL files from `/share/peek/supabase/migrations` atomically via `psql`.
 
 ## Usage
 
