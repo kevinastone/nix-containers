@@ -14,17 +14,17 @@ buildNpmPackage (finalAttrs: {
   # Upstream deploys the web app from `main` without semver tags (tags are mobile-only).
   # Maintained automatically via `update-packages.yaml` using `nix-update --version=branch`,
   # which bumps `version`, `rev`, `src.hash`, and `npmDepsHash`.
-  version = "0-unstable-2026-12-11";
+  version = "0-unstable-2026-12-14";
 
   src = fetchFromGitHub {
     owner = "plhery";
     repo = finalAttrs.pname;
-    rev = "662b20e838101a718fd26fc10d4e37ece819a164";
-    hash = "sha256-MMNPc1pWYCk0lAUfiPDXIeE8qfbs9xFIJMjplxT42P4=";
+    rev = "30347bddf59f3a5edb7eadb68a40694d0f2cf71c";
+    hash = "sha256-YKU2dnEmoEn8lnHNOjeWjW936C1l0xRjhwseUbYPB1U=";
   };
 
   nodejs = nodejs_26;
-  npmDepsHash = "sha256-iitYJddrNDl3drcSp187HC0ssLlgEcS6VDIipnFj6AM=";
+  npmDepsHash = "sha256-RAosGO2B1CoqTHjiuypFHCJqpUB39sO8UwseJkY6giQ=";
   # Next.js / npm ci writes cache metadata during the offline build; without a
   # writable npm cache copy, buildNpmPackage fails with EROFS/EACCES.
   makeCacheWritable = true;
