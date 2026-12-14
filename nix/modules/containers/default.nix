@@ -51,23 +51,25 @@ in
       inherit (pkgs.stdenv.hostPlatform) isLinux;
       linuxSystem = "${pkgs.stdenv.hostPlatform.parsed.cpu.name}-linux";
 
-      discovered = import ./discovery.nix {
-        inherit
-          lib
-          pkgs
-          containersDir
-          containerDirs
-          containerTools
-          ;
-      };
-
-      inherit (discovered) availableContainers;
+      availableContainers =
+        if isLinux then
+          (import ./discovery.nix {
+            inherit
+              lib
+              pkgs
+              containersDir
+              containerDirs
+              containerTools
+              ;
+          }).availableContainers
+        else
+          { };
     in
     {
       packages = availableContainers;
 
       legacyPackages = {
-        containers = availableContainers;
+        containers = if isLinux then availableContainers else systemContainers linuxSystem;
 
         containerTests =
           if isLinux then
