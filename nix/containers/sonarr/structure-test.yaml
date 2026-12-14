@@ -4,9 +4,6 @@ schemaVersion: "2.0.0"
 metadataTest:
   cmd: ["--nobrowser", "--data=/config"]
   exposedPorts: ["8989"]
-  envVars:
-    - key: "SONARR__UPDATE__BRANCH"
-      value: "develop"
 
 commandTests:
   - name: "Sonarr help"

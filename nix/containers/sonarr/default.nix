@@ -11,9 +11,6 @@ containerTools.buildLayeredImage {
       "--nobrowser"
       "--data=/config"
     ];
-    Env = [
-      "SONARR__UPDATE__BRANCH=develop"
-    ];
     ExposedPorts = {
       "8989/tcp" = { };
     };
