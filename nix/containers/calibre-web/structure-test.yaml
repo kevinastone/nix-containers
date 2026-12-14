@@ -16,11 +16,3 @@ commandTests:
     command: "calibre-web"
     args: ["--version"]
     expectedOutput: ["Calibre-Web version:"]
-
-fileExistenceTests:
-  - name: "/books exists"
-    path: "/books"
-    shouldExist: true
-    uid: 65532
-    gid: 65532
-    permissions: "drwxr-xr-x"

@@ -128,12 +128,8 @@ let
       imageUser = mergedConfig.User or "root";
 
       rootfsTest = rootfs.mkRootfsTest {
-        inherit
-          runAsNonRoot
-          user
-          dirs
-          imageUser
-          ;
+        inherit runAsNonRoot imageUser;
+        inherit (fs) resolvedDirs;
       };
 
       testSuiteArgs = {

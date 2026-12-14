@@ -25,6 +25,31 @@ let
       extraGroupLines = mkGroupLines users;
     };
 
+  octalDigitToRwx = {
+    "0" = "---";
+    "1" = "--x";
+    "2" = "-w-";
+    "3" = "-wx";
+    "4" = "r--";
+    "5" = "r-x";
+    "6" = "rw-";
+    "7" = "rwx";
+  };
+
+  # Returns symbolic directory permissions (e.g. "drwxr-xr-x") for standard
+  # 3/4-digit octal modes without special bits, or null when setuid/setgid/sticky
+  # bits are set (Go's FileMode.String formats special bits differently from ls).
+  octalToDirPerms =
+    mode:
+    let
+      padded = if builtins.stringLength mode == 3 then "0${mode}" else mode;
+      special = builtins.substring 0 1 padded;
+      u = octalDigitToRwx.${builtins.substring 1 1 padded};
+      g = octalDigitToRwx.${builtins.substring 2 1 padded};
+      o = octalDigitToRwx.${builtins.substring 3 1 padded};
+    in
+    if special == "0" then "d${u}${g}${o}" else null;
+
   mkRootfs =
     {
       runAsNonRoot,
@@ -65,6 +90,7 @@ let
           lib.hasPrefix "/" clean && clean != ""
         ) "containerTools: `dirs` key '${path}' must be a non-root absolute path";
         {
+          path = clean;
           relPath = ".${clean}";
           inherit (spec) mode uid gid;
         }
@@ -85,6 +111,7 @@ let
       ) dirList;
     in
     {
+      inherit resolvedDirs;
       nss = lib.optional (allUsers != [ ]) (mkUsersNss allUsers);
       extraCommands = lib.concatStringsSep "\n" (
         lib.filter (s: s != "") [
@@ -105,35 +132,35 @@ let
   mkRootfsTest =
     {
       runAsNonRoot,
-      user,
-      dirs,
+      resolvedDirs,
       imageUser,
     }:
-    let
-      checkHome = runAsNonRoot && user.home != null && !(dirs ? ${user.home});
-    in
     {
       _name = "rootfs";
-      fileExistenceTests =
-        lib.optional checkHome {
-          name = "${user.home} exists";
-          path = user.home;
+      fileExistenceTests = lib.mapAttrsToList (
+        _: dir:
+        let
+          permissions = octalToDirPerms dir.mode;
+        in
+        {
+          name = "${dir.path} exists";
+          inherit (dir) path uid gid;
           shouldExist = true;
-          inherit (user) uid gid;
-          permissions = "drwxr-xr-x";
         }
-        ++ [
-          {
-            name = "/tmp exists";
-            path = "/tmp";
-            shouldExist = true;
-          }
-        ];
+        // lib.optionalAttrs (permissions != null) {
+          inherit permissions;
+        }
+      ) resolvedDirs;
     }
     // lib.optionalAttrs runAsNonRoot {
       metadataTest.user = imageUser;
     };
 in
 {
-  inherit mkGroupLines mkRootfs mkRootfsTest;
+  inherit
+    mkGroupLines
+    mkRootfs
+    mkRootfsTest
+    octalToDirPerms
+    ;
 }

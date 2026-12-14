@@ -266,6 +266,76 @@ let
         ).success;
       expected = false;
     };
+
+    testOctalToDirPerms = {
+      expr = {
+        mode755 = rootfs.octalToDirPerms "755";
+        mode0755 = rootfs.octalToDirPerms "0755";
+        mode0750 = rootfs.octalToDirPerms "0750";
+        mode0700 = rootfs.octalToDirPerms "0700";
+        mode1777 = rootfs.octalToDirPerms "1777";
+        mode2755 = rootfs.octalToDirPerms "2755";
+        mode4755 = rootfs.octalToDirPerms "4755";
+      };
+      expected = {
+        mode755 = "drwxr-xr-x";
+        mode0755 = "drwxr-xr-x";
+        mode0750 = "drwxr-x---";
+        mode0700 = "drwx------";
+        mode1777 = null;
+        mode2755 = null;
+        mode4755 = null;
+      };
+    };
+
+    testMkRootfsTestGeneratesDirChecks = {
+      expr =
+        let
+          fs = rootfs.mkRootfs {
+            runAsNonRoot = true;
+            user = defaultUser;
+            extraUsers = { };
+            dirs."/config/" = {
+              mode = "0750";
+              uid = 65532;
+              gid = 65532;
+            };
+            extraCommands = "";
+            fakeRootCommands = "";
+          };
+          t = rootfs.mkRootfsTest {
+            runAsNonRoot = true;
+            inherit (fs) resolvedDirs;
+            imageUser = "65532:65532";
+          };
+        in
+        t.fileExistenceTests;
+      expected = [
+        {
+          gid = 65532;
+          name = "/config exists";
+          path = "/config";
+          permissions = "drwxr-x---";
+          shouldExist = true;
+          uid = 65532;
+        }
+        {
+          gid = 65532;
+          name = "/home/nonroot exists";
+          path = "/home/nonroot";
+          permissions = "drwxr-xr-x";
+          shouldExist = true;
+          uid = 65532;
+        }
+        {
+          gid = 0;
+          name = "/tmp exists";
+          path = "/tmp";
+          shouldExist = true;
+          uid = 0;
+        }
+      ];
+    };
   };
 in
 assert lib.assertMsg (failures == [ ]) "containerTools unit tests: ${builtins.toJSON failures}";
