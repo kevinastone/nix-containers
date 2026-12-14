@@ -7,20 +7,20 @@ let
   semverTags =
     version:
     let
-      m = builtins.match "^v?([0-9]+)\\.([0-9]+)\\.([0-9]+)$" version;
+      m = builtins.match "^v?([0-9]+)\\.([0-9]+)(\\.([0-9]+)(\\.([0-9]+))?)?$" version;
       major = builtins.elemAt m 0;
       minor = builtins.elemAt m 1;
-      patch = builtins.elemAt m 2;
+      patch = builtins.elemAt m 3;
+      build = builtins.elemAt m 5;
     in
     if m == null then
       [ version ]
     else
       lib.unique (
-        [
-          version
-          "${major}.${minor}.${patch}"
-          "${major}.${minor}"
-        ]
+        [ version ]
+        ++ lib.optional (build != null) "${major}.${minor}.${patch}.${build}"
+        ++ lib.optional (patch != null) "${major}.${minor}.${patch}"
+        ++ [ "${major}.${minor}" ]
         ++ lib.optional (major != "0") major
       );
 
@@ -92,5 +92,6 @@ in
     containerArches
     containerNames
     firstDrv
+    semverTags
     ;
 }
