@@ -19,7 +19,10 @@ let
   };
 in
 containerTools.buildLayeredImage {
-  imports = [ containerTools.mixins.shell ];
+  imports = [
+    containerTools.mixins.shell
+    containerTools.mixins.tmpHome
+  ];
   package = keycloakWithMetrics;
   category = "infrastructure";
   contents = [
@@ -45,10 +48,12 @@ containerTools.buildLayeredImage {
     ];
     WorkingDir = keycloakRoot;
     Env = [
-      "HOME=${keycloakRoot}"
       "KC_HOME_DIR=${keycloakRoot}"
       "KC_CONF_DIR=${keycloakRoot}/conf"
     ];
+    Volumes = {
+      "${keycloakRoot}/data" = { };
+    };
     ExposedPorts = {
       "8080/tcp" = { };
       "8443/tcp" = { };
