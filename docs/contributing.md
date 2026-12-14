@@ -47,7 +47,7 @@ Valid `category` values: `infrastructure`, `databases`, `networking`, `security`
 3. **Document usage in `nix/containers/<name>/README.md`** (ports, volumes, environment variables, and Docker/Kubernetes examples).
 4. **Sync and validate:**
    ```bash
-   just readme   # Sync README.md catalog if description, version, user, or category changed
+   just readme   # Sync README.md catalog if description, features, user, or category changed
    just fmt      # Run treefmt (nixfmt, statix, deadnix, nufmt, yamlfmt, shellcheck, typos, etc.)
    just check    # Run nix flake check
    ```
