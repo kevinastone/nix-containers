@@ -106,8 +106,17 @@ let
       };
       cfg = evaluated.config;
       opts = evaluated.options;
+      isDefaultOverride =
+        v: (v._type or null) == "override" && v.priority >= lib.modules.defaultOverridePriority;
       hasExplicitUser =
-        opts.user.isDefined && opts.user.highestPrio < lib.modules.defaultOverridePriority;
+        opts.user.isDefined
+        && lib.any (
+          def:
+          if isPlainAttrs def then
+            lib.any (v: !(isDefaultOverride v)) (builtins.attrValues def)
+          else
+            !(isDefaultOverride def)
+        ) opts.user.definitions;
       passthroughArgs = removeAttrs cfg ([ "_module" ] ++ builtins.attrNames opts);
       allUsers = lib.optional cfg.runAsNonRoot cfg.user ++ builtins.attrValues cfg.extraUsers;
       allUserNames = map (u: u.name) allUsers;
