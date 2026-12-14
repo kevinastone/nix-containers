@@ -10,6 +10,7 @@ containerTools.buildLayeredImage {
   imports = [
     containerTools.mixins.catatonit
     containerTools.mixins.shell
+    containerTools.mixins.tmpHome
   ];
   name = "opentofu-runner";
   package = tf-runner;
