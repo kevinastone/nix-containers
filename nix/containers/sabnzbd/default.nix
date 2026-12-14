@@ -5,7 +5,7 @@
 }:
 containerTools.buildLayeredImage {
   imports = [
-    containerTools.mixins.configDir
+    containerTools.mixins.configHome
     containerTools.mixins.python
   ];
   package = sabnzbd;

@@ -3,16 +3,13 @@
   qbittorrent-nox,
 }:
 containerTools.buildLayeredImage {
-  imports = [ containerTools.mixins.configDir ];
+  imports = [ containerTools.mixins.configHome ];
   name = "qbittorrent";
   package = qbittorrent-nox;
   category = "media";
   config = {
     Env = [
       "QBT_CONFIRM_LEGAL_NOTICE=1"
-      "HOME=/config"
-      "XDG_CONFIG_HOME=/config"
-      "XDG_DATA_HOME=/config"
     ];
     ExposedPorts = {
       "8080/tcp" = { };
