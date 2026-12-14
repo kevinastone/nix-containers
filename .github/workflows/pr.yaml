@@ -47,10 +47,15 @@ jobs:
       - name: Report container closure changelog
         env:
           GH_TOKEN: ${{ github.token }}
+          IS_FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          nix run .#flake-update-report -- "$RUNNER_TEMP/base" . --pr-number "$PR_NUMBER" --run-url "$RUN_URL"
+          PR_ARGS=()
+          if [ "$IS_FORK" != "true" ]; then
+            PR_ARGS=(--pr-number "$PR_NUMBER")
+          fi
+          nix run .#flake-update-report -- "$RUNNER_TEMP/base" . "${PR_ARGS[@]}" --run-url "$RUN_URL"
 
   build:
     name: ${{ matrix.container }}
