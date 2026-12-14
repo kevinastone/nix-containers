@@ -1,5 +1,18 @@
 { lib, dockerTools }:
 let
+  mkGroupLines =
+    users:
+    let
+      byGid = lib.foldl' (
+        acc: u:
+        let
+          gidStr = toString u.gid;
+        in
+        if acc ? ${gidStr} then acc else acc // { ${gidStr} = u.name; }
+      ) { } users;
+    in
+    lib.mapAttrsToList (gidStr: name: "${name}:x:${gidStr}:") byGid;
+
   mkUsersNss =
     users:
     dockerTools.fakeNss.override {
@@ -9,7 +22,7 @@ let
           if u.home != null then u.home else "/var/empty"
         }:/sbin/nologin"
       ) users;
-      extraGroupLines = lib.unique (map (u: "${u.name}:x:${toString u.gid}:") users);
+      extraGroupLines = mkGroupLines users;
     };
 
   mkRootfs =
@@ -122,5 +135,5 @@ let
     };
 in
 {
-  inherit mkRootfs mkRootfsTest;
+  inherit mkGroupLines mkRootfs mkRootfsTest;
 }

@@ -109,8 +109,9 @@ let
       hasExplicitUser =
         opts.user.isDefined && opts.user.highestPrio < lib.modules.defaultOverridePriority;
       passthroughArgs = removeAttrs cfg ([ "_module" ] ++ builtins.attrNames opts);
-      extraUserNames = map (u: u.name) (builtins.attrValues cfg.extraUsers);
-      allUserNames = lib.optional cfg.runAsNonRoot cfg.user.name ++ extraUserNames;
+      allUsers = lib.optional cfg.runAsNonRoot cfg.user ++ builtins.attrValues cfg.extraUsers;
+      allUserNames = map (u: u.name) allUsers;
+      allUids = map (u: u.uid) allUsers;
     in
     assert lib.assertMsg (
       !(lib.hasInfix "--" cfg.name)
@@ -121,6 +122,9 @@ let
     assert lib.assertMsg (
       builtins.length allUserNames == builtins.length (lib.unique allUserNames)
     ) "containerTools: duplicate usernames across `user` and `extraUsers`";
+    assert lib.assertMsg (
+      builtins.length allUids == builtins.length (lib.unique allUids)
+    ) "containerTools: duplicate UIDs across `user` and `extraUsers`";
     {
       inherit cfg opts passthroughArgs;
     };
