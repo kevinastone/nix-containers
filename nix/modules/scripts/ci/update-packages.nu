@@ -2,6 +2,13 @@
 def main [
     ...packages: string # Specific package names to update (defaults to all flake.lib.updatePackages)
 ] {
+    let dirty = (^git status --porcelain -- nix/ | str trim)
+    if ($dirty | is-not-empty) {
+        error make {
+            msg: "Refusing to run update-packages with uncommitted changes under nix/. Commit or stash your changes first."
+        }
+    }
+
     let target_system = (linux-system)
     let host_system = (^nix eval --impure --raw --expr 'builtins.currentSystem' | str trim)
     let all_names = (^nix eval --json --system $target_system .#lib.updatePackages | from json)
