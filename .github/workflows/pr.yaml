@@ -18,7 +18,6 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: read
-      packages: read
       pull-requests: write
     outputs:
       matrix: ${{ steps.discover.outputs.matrix }}
@@ -29,10 +28,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Test and discover changed containers
-        id: discover
-        uses: ./.github/actions/test-and-discover
-
       - name: Checkout base
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,13 +35,21 @@ jobs:
           path: .base
           persist-credentials: false
 
+      - name: Move base checkout outside flake tree
+        run: mv .base "$RUNNER_TEMP/base"
+
+      - name: Test and discover changed containers
+        id: discover
+        uses: ./.github/actions/test-and-discover
+        with:
+          base-dir: ${{ runner.temp }}/base
+
       - name: Report container closure changelog
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          mv .base "$RUNNER_TEMP/base"
           nix run .#flake-update-report -- "$RUNNER_TEMP/base" . --pr-number "$PR_NUMBER" --run-url "$RUN_URL"
 
   build:

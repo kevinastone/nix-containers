@@ -20,7 +20,7 @@ The GitHub Actions workflows in [`.github/workflows/`](../.github/workflows/) ru
 1. **Flake Validation & Change Detection (`pr.yaml`, `ci.yaml`, `ci-matrix.nu`)**
    - Runs `nix flake check` (validating `treefmt`, `statix`, `deadnix`, `shellcheck`, `action-validator`, `ghalint`, `zizmor`, `typos`, and `README.md` catalog sync).
    - Evaluates `.#lib.ci` to obtain each container's supported architectures (`amd64`, `arm64`) and Nix `.drv` store paths (`drvPath`).
-   - Queries GHCR's `:main` OCI index annotations (`dev.nix-containers.drv.amd64` and `dev.nix-containers.drv.arm64`) and skips any container whose derivation hashes have not changed.
+   - On pull requests, compares each container's `drvPath`s and resolved tags against the PR base branch checkout (avoiding registry lookups and stale-branch rebuilds). On `main` pushes, queries GHCR's `:main` OCI index annotations (`dev.nix-containers.drv.amd64` and `dev.nix-containers.drv.arm64`) and existing registry tags, skipping any container whose derivation hashes and published tags are already up to date.
 
 2. **Per-Architecture Streaming, Testing & Scanning (`_build.yaml`)**
    - Builds `.#<container>.stream` (`dockerTools.streamLayeredImage`) directly to an uncompressed `${ARCH}.tar` so large final image tarballs are not duplicated in the Nix store cache and downstream Docker load, `dive`, `syft`, and `regctl` steps avoid redundant gzip compression/decompression round-trips.
