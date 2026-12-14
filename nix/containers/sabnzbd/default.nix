@@ -14,6 +14,7 @@ containerTools.buildLayeredImage {
     sabnzbd.meta.license
     unrar.meta.license
   ];
+  contents = [ unrar ];
   config = {
     Cmd = [
       "--browser"

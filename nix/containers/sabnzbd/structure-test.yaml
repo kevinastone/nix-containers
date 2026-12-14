@@ -10,3 +10,8 @@ commandTests:
     command: "sabnzbd"
     args: ["--version"]
     expectedOutput: ["SABnzbd\\.py-"]
+
+  - name: "unrar available"
+    command: "unrar"
+    args: ["-?"]
+    expectedOutput: ["UNRAR "]
