@@ -60,6 +60,7 @@ let
         includeCaCerts
         dirs
         structureTest
+        smokeTest
         contents
         config
         meta
@@ -137,8 +138,14 @@ let
       };
 
       testSuiteArgs = {
-        inherit name readOnlyRoot runAsNonRoot;
+        inherit
+          name
+          readOnlyRoot
+          runAsNonRoot
+          smokeTest
+          ;
         structureTestConfig = [ rootfsTest ] ++ structureTest;
+        volumes = builtins.attrNames (mergedConfig.Volumes or { });
       };
 
       testSuite = mkTestSuite (

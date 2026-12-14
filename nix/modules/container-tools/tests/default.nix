@@ -38,6 +38,13 @@ let
   restrictedTestBase = writeNuApplication {
     name = "restricted-test";
     file = ./test-restricted.nu;
+    runtimeInputs = [ pkgs.coreutils ];
+  };
+
+  smokeTestBase = writeNuApplication {
+    name = "smoke-test";
+    file = ./test-smoke.nu;
+    runtimeInputs = [ pkgs.netcat-openbsd ];
   };
 
   yamlFormat = pkgs.formats.yaml { };
@@ -85,10 +92,41 @@ let
       ++ configFlags (normalizeConfigs "structure-test" configs)
     );
 
+  smokeTest =
+    {
+      name,
+      spec,
+      readOnlyRoot ? true,
+      runAsNonRoot ? true,
+      volumes ? [ ],
+    }:
+    let
+      cleanSpec =
+        (removeAttrs spec [ "_module" ])
+        // lib.optionalAttrs (spec.http != null) {
+          http = removeAttrs spec.http [ "_module" ];
+        };
+      specFile = pkgs.writeText "${name}-smoke-test.json" (
+        builtins.toJSON (
+          cleanSpec
+          // {
+            inherit readOnlyRoot runAsNonRoot volumes;
+          }
+        )
+      );
+    in
+    wrapFlags "smoke-test" smokeTestBase [
+      "--add-flags"
+      "--spec"
+      "--add-flags"
+      "${specFile}"
+    ];
+
   builtinOrder = [
     "oci"
     "structure"
     "restricted"
+    "smoke"
   ];
 
   mkTestSuite =
@@ -97,6 +135,8 @@ let
       runAsNonRoot ? true,
       readOnlyRoot ? true,
       structureTestConfig ? [ ],
+      smokeTest ? null,
+      volumes ? [ ],
       extraTests ? { },
     }:
     let
@@ -112,6 +152,17 @@ let
         restricted = restrictedTest {
           configs = normalizedConfigs;
           inherit readOnlyRoot;
+        };
+      }
+      // lib.optionalAttrs (smokeTest != null) {
+        smoke = smokeTestRunner {
+          inherit
+            name
+            readOnlyRoot
+            runAsNonRoot
+            volumes
+            ;
+          spec = smokeTest;
         };
       };
 
@@ -140,12 +191,15 @@ let
     {
       inherit tests test;
     };
+
+  smokeTestRunner = smokeTest;
 in
 {
   inherit
     mkTestSuite
     ociTest
     restrictedTest
+    smokeTest
     structureTest
     ;
 }
