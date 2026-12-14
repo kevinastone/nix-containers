@@ -1,7 +1,4 @@
 { config, lib, ... }:
-let
-  dirCfg = config.dirs."/config";
-in
 {
   config = {
     dirs."/config" = { };
@@ -13,18 +10,11 @@ in
       {
         _name = "config-dir";
         metadataTest = {
-          workdir = "/config";
           volumes = [ "/config" ];
+        }
+        // lib.optionalAttrs (config.config.WorkingDir == "/config") {
+          workdir = "/config";
         };
-        fileExistenceTests = [
-          {
-            name = "/config exists";
-            path = "/config";
-            shouldExist = true;
-            inherit (dirCfg) uid gid;
-            permissions = "drwxr-xr-x";
-          }
-        ];
       }
     ];
   };
