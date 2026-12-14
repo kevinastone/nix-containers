@@ -57,6 +57,26 @@ let
     "StopSignal"
   ];
 
+  nsPerSecond = 1000000000;
+
+  mkHealthcheck =
+    hc:
+    {
+      Test = hc.test;
+    }
+    // lib.optionalAttrs (hc.intervalSeconds != null) {
+      Interval = hc.intervalSeconds * nsPerSecond;
+    }
+    // lib.optionalAttrs (hc.timeoutSeconds != null) {
+      Timeout = hc.timeoutSeconds * nsPerSecond;
+    }
+    // lib.optionalAttrs (hc.startPeriodSeconds != null) {
+      StartPeriod = hc.startPeriodSeconds * nsPerSecond;
+    }
+    // lib.optionalAttrs (hc.retries != null) {
+      Retries = hc.retries;
+    };
+
   mkConfig =
     {
       name,
@@ -68,6 +88,7 @@ let
       licenses,
       runAsNonRoot,
       user,
+      healthcheck ? null,
       config,
     }:
     let
@@ -107,6 +128,9 @@ let
         }
         // lib.optionalAttrs (runAsNonRoot && config.User == null) {
           User = "${toString user.uid}:${toString user.gid}";
+        }
+        // lib.optionalAttrs (healthcheck != null) {
+          Healthcheck = mkHealthcheck healthcheck;
         };
     in
     defaultConfig

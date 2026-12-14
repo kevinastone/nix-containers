@@ -360,6 +360,40 @@ let
           default = null;
           description = "Declarative runtime daemon smoke test (readiness + graceful shutdown under restricted PSS flags).";
         };
+        healthcheck = mkOption {
+          type = types.nullOr (
+            types.submodule {
+              options = {
+                test = mkOption {
+                  type = types.nonEmptyListOf types.str;
+                  description = "OCI Healthcheck Test argv (e.g. [ \"CMD\" \"/bin/app\" \"--check\" ]).";
+                };
+                intervalSeconds = mkOption {
+                  type = types.nullOr types.ints.positive;
+                  default = 30;
+                  description = "Interval between health checks in seconds.";
+                };
+                timeoutSeconds = mkOption {
+                  type = types.nullOr types.ints.positive;
+                  default = 5;
+                  description = "Maximum time for a single health check to run in seconds.";
+                };
+                startPeriodSeconds = mkOption {
+                  type = types.nullOr types.ints.unsigned;
+                  default = null;
+                  description = "Grace period for container initialization in seconds.";
+                };
+                retries = mkOption {
+                  type = types.nullOr types.ints.positive;
+                  default = 3;
+                  description = "Consecutive failures needed to report unhealthy.";
+                };
+              };
+            }
+          );
+          default = null;
+          description = "Declarative OCI/Docker Healthcheck configuration (compiled to nanoseconds in config.Healthcheck).";
+        };
         contents = mkOption {
           type = types.coercedTo types.package lib.singleton (types.listOf types.package);
           default = [ ];
