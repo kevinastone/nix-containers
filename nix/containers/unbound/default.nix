@@ -56,4 +56,7 @@ containerTools.buildLayeredImage {
     };
   };
   structureTest = ./structure-test.yaml;
+  smokeTest = {
+    tcp = 5335;
+  };
 }

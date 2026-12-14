@@ -24,4 +24,14 @@ containerTools.buildLayeredImage {
     };
   };
   structureTest = ./structure-test.yaml;
+  smokeTest = {
+    http = {
+      port = 9222;
+      path = "/json/version";
+    };
+    expectedStopExitCodes = [
+      0
+      143
+    ];
+  };
 }

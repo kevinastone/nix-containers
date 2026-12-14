@@ -291,6 +291,75 @@ let
           default = [ ];
           description = "container-structure-test configuration(s) as YAML path(s) or Nix attrset spec(s).";
         };
+        smokeTest = mkOption {
+          type = types.nullOr (
+            types.submodule {
+              options = {
+                cmd = mkOption {
+                  type = types.nullOr (types.listOf types.str);
+                  default = null;
+                  description = "Optional Cmd override when starting the smoke test container.";
+                };
+                env = mkOption {
+                  type = types.attrsOf types.str;
+                  default = { };
+                  description = "Additional environment variables passed to the smoke test container.";
+                };
+                tmpfs = mkOption {
+                  type = types.listOf (types.strMatching "^/.+");
+                  default = [ ];
+                  description = "Additional writable tmpfs mount paths (Config.Volumes and /tmp are mounted automatically).";
+                };
+                http = mkOption {
+                  type = types.nullOr (
+                    types.submodule {
+                      options = {
+                        port = mkOption {
+                          type = types.port;
+                          description = "Container TCP port to probe over HTTP.";
+                        };
+                        path = mkOption {
+                          type = types.strMatching "^/.*";
+                          default = "/";
+                          description = "HTTP request path.";
+                        };
+                        expectedStatus = mkOption {
+                          type = types.ints.positive;
+                          default = 200;
+                          description = "Expected HTTP status code.";
+                        };
+                      };
+                    }
+                  );
+                  default = null;
+                  description = "HTTP readiness check specification.";
+                };
+                tcp = mkOption {
+                  type = types.nullOr types.port;
+                  default = null;
+                  description = "Container TCP port to probe for readiness.";
+                };
+                logPattern = mkOption {
+                  type = types.nullOr types.nonEmptyStr;
+                  default = null;
+                  description = "Regex pattern expected in container logs for readiness.";
+                };
+                timeoutSeconds = mkOption {
+                  type = types.ints.positive;
+                  default = 30;
+                  description = "Maximum seconds to wait for readiness.";
+                };
+                expectedStopExitCodes = mkOption {
+                  type = types.listOf types.ints.unsigned;
+                  default = [ 0 ];
+                  description = "Acceptable container exit codes after graceful stop.";
+                };
+              };
+            }
+          );
+          default = null;
+          description = "Declarative runtime daemon smoke test (readiness + graceful shutdown under restricted PSS flags).";
+        };
         contents = mkOption {
           type = types.coercedTo types.package lib.singleton (types.listOf types.package);
           default = [ ];
