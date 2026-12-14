@@ -116,5 +116,5 @@ gh attestation verify "oci://ghcr.io/kevinastone/nix-containers/ffmpeg@${AMD64_D
 ## 📚 Documentation
 
 - **[Contributing & Local Development](docs/contributing.md)** — Scaffolding new containers, local builds, testing, layer inspection, and variant guidelines.
-- **[`containerTools` Reference](docs/container-tools.md)** — Declarative options for `containerTools.buildLayeredImage` (`user`, `dirs`, `enableShell`, `variants`, `structureTest`, and OCI runtime config).
+- **[`containerTools` Reference](docs/container-tools.md)** — Declarative options for `containerTools.buildLayeredImage` (`user`, `dirs`, `mixins`, `variants`, `structureTest`, `smokeTest`, `healthcheck`, and OCI runtime config).
 - **[CI/CD & Architecture](docs/architecture.md)** — Nix layered streaming, derivation-hash CI skipping, atomic multi-arch publishing, and supply-chain attestations.
