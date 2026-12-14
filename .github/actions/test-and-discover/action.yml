@@ -3,6 +3,10 @@ name: Test and Discover
 description: Run flake checks and compute the changed-container CI matrix
 
 inputs:
+  base-dir:
+    description: Optional baseline flake checkout path to compare against instead of GHCR
+    required: false
+    default: ""
   force:
     description: Force rebuild and push all containers even if unchanged
     required: false
@@ -28,23 +32,19 @@ runs:
       shell: bash
       run: nix flake check -L
 
-    - name: Login to GHCR
-      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-      uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-      with:
-        registry: ghcr.io
-        username: ${{ github.repository_owner }}
-        password: ${{ github.token }}
-
     - name: Discover changed containers
       id: discover
       shell: bash
       env:
+        BASE_DIR: ${{ inputs.base-dir }}
         FORCE: ${{ inputs.force }}
         GITHUB_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         REPO: ghcr.io/${{ github.repository }}
       run: |
         EXTRA_ARGS=()
+        if [ -n "$BASE_DIR" ]; then
+          EXTRA_ARGS+=(--base-dir "$BASE_DIR")
+        fi
         if [ "$FORCE" = "true" ]; then
           EXTRA_ARGS+=(--force)
         fi
