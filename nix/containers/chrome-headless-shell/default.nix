@@ -25,10 +25,9 @@ containerTools.buildLayeredImage {
   };
   structureTest = ./structure-test.yaml;
   smokeTest = {
-    http = {
-      port = 9222;
-      path = "/json/version";
-    };
+    # CDP intentionally binds loopback 127.0.0.1:9222 (pod-local sidecar), so
+    # verify readiness via the DevTools listening log line rather than bridge NAT.
+    logPattern = "DevTools listening on ws://";
     expectedStopExitCodes = [
       0
       143
