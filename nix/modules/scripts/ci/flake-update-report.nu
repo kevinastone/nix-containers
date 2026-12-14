@@ -8,8 +8,11 @@ def render-container-diff [
     before_flake: string
     after_flake: string
     before
-    after: record
+    after
 ]: nothing -> string {
+    if $after == null {
+        return $"### `($before.container)` \(removed: `($before.version)`\)"
+    }
     let name = $after.container
     if $before == null {
         return $"### `($name)` \(new container: `($after.version)`\)"
@@ -44,19 +47,26 @@ def generate-report [
     let before_ci = (^nix eval --json $"($before_flake)#lib.ci" | from json)
     let after_ci = (^nix eval --json $"($after_flake)#lib.ci" | from json)
 
-    let changed = (
+    let added_or_updated = (
         $after_ci
         | each {|after|
             let match = $before_ci | where container == $after.container
             let before = if ($match | is-empty) { null } else { $match.0 }
             if $before == null or $before.drvs != $after.drvs {
-                {before: $before, after: $after}
+                {name: $after.container, before: $before, after: $after}
             } else {
                 null
             }
         }
         | compact
     )
+    let after_names = $after_ci | get container
+    let removed = (
+        $before_ci
+        | where { $in.container not-in $after_names }
+        | each {|before| {name: $before.container, before: $before, after: null} }
+    )
+    let changed = [...$added_or_updated ...$removed] | sort-by name
 
     let has_changes = $changed | is-not-empty
     let header = [
@@ -77,8 +87,10 @@ def generate-report [
         let rows = (
             $changed
             | each {|it|
-                let c = $it.after.container
-                let ver = if $it.before == null {
+                let c = $it.name
+                let ver = if $it.after == null {
+                    $"`($it.before.version)` \(removed\)"
+                } else if $it.before == null {
                     $"`($it.after.version)` \(new\)"
                 } else if $it.before.version != $it.after.version {
                     $"`($it.before.version)` -> `($it.after.version)`"
@@ -119,7 +131,7 @@ def sync-pr-comment [pr_number: string, markdown: string, has_changes: bool] {
     }
 
     let list_res = (
-        ^gh api $"repos/($repo)/issues/($pr_number)/comments?per_page=100"
+        ^gh api --paginate --slurp $"repos/($repo)/issues/($pr_number)/comments?per_page=100"
         | complete
     )
     if $list_res.exit_code != 0 {
@@ -127,7 +139,7 @@ def sync-pr-comment [pr_number: string, markdown: string, has_changes: bool] {
         return
     }
 
-    let comments = $list_res.stdout | from json
+    let comments = $list_res.stdout | from json | flatten
     let existing = (
         $comments
         | where { ($in.body? | default "") | str contains $COMMENT_MARKER }
