@@ -4,7 +4,7 @@
 }:
 containerTools.buildLayeredImage {
   imports = [
-    containerTools.mixins.configDir
+    containerTools.mixins.configHome
     containerTools.mixins.dotnet
   ];
   package = jackett;
@@ -14,11 +14,6 @@ containerTools.buildLayeredImage {
       "--NoUpdates"
       "--DataFolder"
       "/config"
-    ];
-    Env = [
-      "HOME=/config"
-      "XDG_CONFIG_HOME=/config"
-      "XDG_DATA_HOME=/config"
     ];
     ExposedPorts = {
       "9117/tcp" = { };

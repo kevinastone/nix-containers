@@ -4,7 +4,7 @@
   transmission_4,
 }:
 containerTools.buildLayeredImage {
-  imports = [ containerTools.mixins.configDir ];
+  imports = [ containerTools.mixins.configHome ];
   name = "transmission";
   package = transmission_4;
   category = "media";
@@ -14,9 +14,6 @@ containerTools.buildLayeredImage {
       "--foreground"
       "--config-dir"
       "/config"
-    ];
-    Env = [
-      "HOME=/config"
     ];
     ExposedPorts = {
       "9091/tcp" = { };

@@ -4,7 +4,7 @@ let
 in
 {
   imports = [
-    ./config-dir.nix
+    ./config-home.nix
     ./dotnet.nix
     {
       config = {

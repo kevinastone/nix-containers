@@ -1,6 +1,7 @@
 {
   catatonit = ./catatonit.nix;
   configDir = ./config-dir.nix;
+  configHome = ./config-home.nix;
   dinit = ./dinit.nix;
   dotnet = ./dotnet.nix;
   go = ./go.nix;
