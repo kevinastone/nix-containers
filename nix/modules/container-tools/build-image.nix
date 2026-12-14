@@ -61,6 +61,7 @@ let
         dirs
         structureTest
         smokeTest
+        healthcheck
         contents
         config
         meta
@@ -98,6 +99,7 @@ let
           licenses
           runAsNonRoot
           user
+          healthcheck
           config
           ;
       };

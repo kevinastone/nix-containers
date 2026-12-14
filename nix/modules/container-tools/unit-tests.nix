@@ -150,6 +150,37 @@ let
       };
     };
 
+    testMkConfigHealthcheck = {
+      expr =
+        (oci.mkConfig (
+          baseOciArgs
+          // {
+            healthcheck = {
+              test = [
+                "CMD"
+                "/bin/demo"
+                "--health"
+              ];
+              intervalSeconds = 30;
+              timeoutSeconds = 5;
+              startPeriodSeconds = 10;
+              retries = 3;
+            };
+          }
+        )).Healthcheck;
+      expected = {
+        Test = [
+          "CMD"
+          "/bin/demo"
+          "--health"
+        ];
+        Interval = 30000000000;
+        Timeout = 5000000000;
+        StartPeriod = 10000000000;
+        Retries = 3;
+      };
+    };
+
     testVariantAutoName = {
       expr = evaluatedWithVariant.variants.custom.cfg.name;
       expected = "app-custom";

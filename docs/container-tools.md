@@ -71,6 +71,7 @@ Any extra attributes accepted by `pkgs.dockerTools.buildLayeredImage` (such as `
 
 - **Scalar fields** (`Entrypoint`, `Cmd`, `User`, `WorkingDir`, `StopSignal`): Override defaults directly.
 - **Additive fields** (`Env`, `ExposedPorts`, `Volumes`, `Labels`): Merge across base and variant definitions. Duplicate `KEY=VALUE` entries in `Env` are deduplicated with the last definition winning.
+- **Declarative `healthcheck`** (`nullOr submodule`, default `null`): Accepts `test` (non-empty argv list), `intervalSeconds` (default `30`), `timeoutSeconds` (default `5`), `startPeriodSeconds` (default `null`), and `retries` (default `3`), compiled to nanoseconds in OCI `config.Healthcheck`.
 
 ### Testing (`structureTest`, `smokeTest` & `passthru.tests`)
 
