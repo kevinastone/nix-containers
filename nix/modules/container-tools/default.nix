@@ -48,6 +48,17 @@
           inherit (tests) mkTestSuite;
         };
       buildLayeredImage = mkBuildLayeredImage { };
+
+      unitTestEval = import ./eval.nix {
+        inherit
+          lib
+          oci
+          mkImageModule
+          pkgs
+          ;
+        inherit (config) containerTools;
+        defaultModules = [ mixins.tzdata ];
+      };
     in
     {
       options.containerTools = lib.mkOption {
@@ -60,6 +71,16 @@
           inherit buildLayeredImage mixins mkBuildLayeredImage;
         };
         _module.args.containerTools = config.containerTools;
+
+        checks.container-tools = import ./unit-tests.nix {
+          inherit
+            lib
+            pkgs
+            oci
+            rootfs
+            ;
+          evalImageConfig = unitTestEval;
+        };
       };
     };
 }
