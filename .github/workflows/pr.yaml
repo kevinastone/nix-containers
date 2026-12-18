@@ -15,10 +15,9 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-26.04
-    timeout-minutes: 25
+    timeout-minutes: 15
     permissions:
       contents: read
-      pull-requests: write
     outputs:
       matrix: ${{ steps.discover.outputs.matrix }}
       has_changes: ${{ steps.discover.outputs.has_changes }}
@@ -43,19 +42,6 @@ jobs:
         uses: ./.github/actions/test-and-discover
         with:
           base-dir: ${{ runner.temp }}/base
-
-      - name: Report container closure changelog
-        env:
-          GH_TOKEN: ${{ github.token }}
-          IS_FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          PR_ARGS=()
-          if [ "$IS_FORK" != "true" ]; then
-            PR_ARGS=(--pr-number "$PR_NUMBER")
-          fi
-          nix run .#flake-update-report -- "$RUNNER_TEMP/base" . "${PR_ARGS[@]}" --run-url "$RUN_URL"
 
   build:
     name: ${{ matrix.container }}
