@@ -85,6 +85,8 @@ All images support `linux/amd64` and `linux/arm64` unless noted otherwise (📦 
 | :--- | :---: | :--- |
 | [`busybox`](nix/containers/busybox/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/busybox "GHCR image") [❄️](nix/containers/busybox/default.nix "Nix recipe") | 👤 🔒 | Tiny versions of common UNIX utilities in a single small executable |
 | [`chrome-headless-shell`](nix/containers/chrome-headless-shell/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/chrome-headless-shell "GHCR image") [❄️](nix/containers/chrome-headless-shell/default.nix "Nix recipe") | 👤 🔒 | Minimal headless Chromium (Chrome for Testing) with DevTools Protocol (CDP) |
+| [`trawl`](nix/containers/trawl/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/trawl "GHCR image") [❄️](nix/containers/trawl/default.nix "Nix recipe") | 👤 🔒 💻 | Self-hosted browser scraping engine and FlareSolverr alternative built on Camoufox |
+| ↳ [`trawl-peek`](nix/containers/trawl/peek/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/trawl-peek "GHCR image") [❄️](nix/containers/trawl/peek/default.nix "Nix recipe") | 👤 🔒 💻 | TRAWL browser scraping engine extended with universal-parcel-scraper carrier helpers and OCR solvers |
 <!-- END:CONTAINER_CATALOG -->
 
 ---

@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://json.schemastore.org/container-structure-test.json
+schemaVersion: "2.0.0"
+
+metadataTest:
+  envVars:
+    - key: "CAMOUFOX_INSTALL_DIR"
+      value: "/opt/camoufox"
+    - key: "POWSOLVE_LIB"
+      value: "/opt/powsolve/libpowsolve.so"
+    - key: "WAFMEOW_PATH"
+      value: "/opt/trawl-waf/trawl-waf"
+  exposedPorts: ["8191"]
+
+commandTests:
+  - name: "bun version"
+    command: "bun"
+    args: ["--version"]
+    expectedOutput: ["^1\\."]
+
+  - name: "ffmpeg version"
+    command: "ffmpeg"
+    args: ["-version"]
+    expectedOutput: ["ffmpeg version"]
+
+  - name: "GeoLite2-City database validates offline"
+    command: "bun"
+    args:
+      - "-e"
+      - 'import maxmind from "maxmind"; const db = await maxmind.open("/opt/camoufox/GeoLite2-City.mmdb"); if (db.metadata.databaseType !== "GeoLite2-City") throw new Error("bad mmdb"); console.log("mmdb-ok")'
+    expectedOutput: ["mmdb-ok"]
+
+  - name: "Camoufox executable and uBlock Origin addon resolve offline"
+    command: "bun"
+    args:
+      - "-e"
+      - 'import { launchOptions } from "camoufox-js"; const o = await launchOptions({ headless: true, geoip: false, i_know_what_im_doing: true }); if (!o.executablePath.startsWith("/opt/camoufox/")) throw new Error(o.executablePath); console.log("camoufox-ok")'
+    expectedOutput: ["camoufox-ok"]
+
+  - name: "VirtualDisplay launches and tears down Xvfb"
+    command: "bun"
+    args:
+      - "-e"
+      - 'import { VirtualDisplay } from "camoufox-js/dist/virtdisplay.js"; const vd = new VirtualDisplay(); try { const d = await vd.get(); if (!/^:\d+$/.test(d)) throw new Error(`unexpected display: ${d}`); console.log("xvfb-ok"); } finally { vd.kill(); }'
+    expectedOutput: ["xvfb-ok"]
+
+  - name: "trawl-waf classifies Cloudflare headers"
+    command: "sh"
+    args:
+      - "-c"
+      - |
+        printf '{"status_code":200,"headers":[{"name":"server","value":"cloudflare"}]}\n' | /opt/trawl-waf/trawl-waf
+    expectedOutput: ['"engine":"wafmeow".*Cloudflare']
+
+  - name: "Tier 1 wreq TLS transport loads"
+    command: "bun"
+    envVars:
+      - key: "TIER1_TRANSPORT"
+        value: "wreq"
+    args:
+      - "-e"
+      - 'import { verifyTier1Transport } from "./packages/tiers/src/utils/tier1Transport"; await verifyTier1Transport(); console.log("wreq-ok")'
+    expectedOutput: ["wreq-ok"]
+
+  - name: "Native Rust proof-of-work library validates"
+    command: "bun"
+    args:
+      - "-e"
+      - 'import { verifyNativePow } from "./packages/tiers/src/utils/nativePow"; await verifyNativePow(); console.log("pow-ok")'
+    expectedOutput: ["pow-ok"]
+
+  - name: "Camoufox OneCRL certificate revocations enforced offline"
+    command: "bun"
+    args: ["packages/browser/security/check-onecrl.ts"]
+    expectedOutput: ["PASS: fresh-profile certificate storage enforces all six eMudhra revocations offline"]
+
+fileExistenceTests:
+  - name: "trawl entrypoint"
+    path: "/bin/trawl"
+    shouldExist: true
+    isExecutableBy: "any"
+
+  - name: "Camoufox browser binary"
+    path: "/opt/camoufox/camoufox"
+    shouldExist: true
+    isExecutableBy: "any"
+
+  - name: "trawl-waf binary"
+    path: "/opt/trawl-waf/trawl-waf"
+    shouldExist: true
+    isExecutableBy: "any"
+
+  - name: "libpowsolve shared library"
+    path: "/opt/powsolve/libpowsolve.so"
+    shouldExist: true

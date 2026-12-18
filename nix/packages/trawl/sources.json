@@ -1,0 +1,26 @@
+{
+  "version": "1.12.0",
+  "srcHash": "sha256-JvpFyh6qpXGbsWl0olydkRM4waXHf2g+9da7SZC7nMw=",
+  "wafmeowVendorHash": "sha256-dCGW/lnP6mv/fNK5bRqnywXSC5yBaomAUrm98XNvh2s=",
+  "nodeModules": {
+    "x86_64-linux": "sha256-T/7uLnPXnabIp/AnNKT549DpT6237BySYcWpsC/cxxo=",
+    "aarch64-linux": "sha256-fxD2sNEUzAk4lwxsNbMa4IQayTNNIHqR4aEBZdhVb30="
+  },
+  "camoufox": {
+    "version": "152.0.4",
+    "release": "beta.30",
+    "hashes": {
+      "x86_64-linux": "sha256-VyDUW4lM4XcFQ94CTG8Q1RSzi+Vg+i3DIms9hYbK9nI=",
+      "aarch64-linux": "sha256-YERyYK+L69sOw/KqcvaHuHnlWYNnMD3i4/28elvowSQ="
+    }
+  },
+  "ublockOrigin": {
+    "version": "1.75.0",
+    "amoFileId": "5034826",
+    "hash": "sha256-W3RBWGBFY3BkS9gPFhJehlsObDVrtd/PuEBpln6qUoc="
+  },
+  "geoLiteCity": {
+    "rev": "69eac60265da75af80f8161ded6cec9e1ee3f2d1",
+    "hash": "sha256-Sn8cpgMAeyC7slvHhlSOUqV+afELpxMLQGvrnhLggfU="
+  }
+}
