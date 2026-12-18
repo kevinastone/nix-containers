@@ -107,7 +107,7 @@ Prefer Jujutsu (`jj`) over `git` for all version-control operations (e.g., `jj s
 - `.github/`:
   - `renovate.jsonc`: Mend Renovate configuration managing weekly `flake.lock` updates and SHA-pinned GitHub Actions updates.
   - `workflows/`:
-    - `pr.yaml`: Pull-request workflow that validates the flake, posts `nvd` closure changelogs on PRs, and fans out read-only `_build.yaml` checks (safe for fork PRs).
+    - `pr.yaml`: Pull-request workflow that validates the flake and fans out read-only `_build.yaml` checks (safe for fork PRs).
     - `ci.yaml`: Main/dispatch CI/CD workflow that validates the flake, detects changed containers via `ci-matrix`, and fans out full build-and-publish pipelines (`_publish.yaml`).
     - `_build.yaml`: Read-only reusable workflow that builds and smoke-tests a container across its supported architectures (`amd64`/`arm64`) with `contents: read` (safe for fork PRs).
     - `_publish.yaml`: Reusable per-container publish workflow that calls `_build.yaml`, stages the multi-arch OCI index by digest, signs and attests provenance + per-arch SBOMs, and atomically promotes mutable tags on GHCR.
