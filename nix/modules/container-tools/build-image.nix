@@ -160,12 +160,16 @@ let
 
       cleanMeta = removeAttrs meta [
         "_module"
+        "broken"
         "platforms"
       ];
 
       finalMeta =
         autoMeta
         // cleanMeta
+        // lib.optionalAttrs meta.broken {
+          broken = true;
+        }
         // lib.optionalAttrs (meta.platforms != null) {
           platforms = lib.intersectLists autoMeta.platforms meta.platforms;
         };

@@ -44,6 +44,7 @@ Passing `package` automatically derives `name` (`package.pname`), `tag` (`packag
 | `licenses` | `nullOr licenseType` | `package.meta.license` | SPDX string or Nixpkgs `lib.licenses` value(s) for `org.opencontainers.image.licenses`. |
 | `extraTags` | `listOf str` | `[ ]` | Additional mutable tags published alongside SemVer tags and `:main`. |
 | `features` | `listOf nonEmptyStr` | `[ ]` | Notable container traits or capabilities surfaced in the catalog `Features` column. |
+| `meta.broken` | `bool` | `false` | Marks the image as broken, excluding it from discovery, packages, CI, and the catalog. |
 
 ### Users, Rootfs & Base Contents
 

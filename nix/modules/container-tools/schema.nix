@@ -147,6 +147,11 @@ let
   metaSubmodule = types.submodule {
     freeformType = types.attrsOf types.raw;
     options = {
+      broken = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Mark the container image as broken to exclude it from discovery, packages, CI, and the catalog.";
+      };
       platforms = mkOption {
         type = types.nullOr platformsType;
         default = null;

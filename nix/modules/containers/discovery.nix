@@ -96,7 +96,7 @@ let
     builtins.listToAttrs expandedEntries;
 
   availableContainers = lib.filterAttrs (
-    _: drv: lib.meta.availableOn pkgs.stdenv.hostPlatform drv
+    _: drv: !(drv.meta.broken or false) && lib.meta.availableOn pkgs.stdenv.hostPlatform drv
   ) allContainers;
 in
 {

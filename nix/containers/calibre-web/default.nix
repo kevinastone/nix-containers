@@ -9,6 +9,9 @@ containerTools.buildLayeredImage {
   ];
   package = calibre-web;
   category = "media";
+  # Disabled due to a broken upstream Python dependency in nixpkgs:
+  # https://github.com/kevinastone/nix-containers/actions/runs/51855060632/job/160317094053
+  meta.broken = true;
   dirs = {
     "/books" = { };
   };

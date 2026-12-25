@@ -59,7 +59,6 @@ All images support `linux/amd64` and `linux/arm64` unless noted otherwise (📦 
 | Container | Features | Description |
 | :--- | :---: | :--- |
 | [`bazarr`](nix/containers/bazarr/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/bazarr "GHCR image") [❄️](nix/containers/bazarr/default.nix "Nix recipe") | 👤 🔒 | Subtitle manager for Sonarr and Radarr |
-| [`calibre-web`](nix/containers/calibre-web/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/calibre-web "GHCR image") [❄️](nix/containers/calibre-web/default.nix "Nix recipe") | 👤 🔒 | Web app for browsing, reading and downloading eBooks stored in a Calibre database |
 | [`ffmpeg`](nix/containers/ffmpeg/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/ffmpeg "GHCR image") [❄️](nix/containers/ffmpeg/default.nix "Nix recipe") | 👤 🔒 | Minimal headless FFmpeg container |
 | ↳ [`ffmpeg-argo`](nix/containers/ffmpeg/argo/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/ffmpeg-argo "GHCR image") [❄️](nix/containers/ffmpeg/argo/default.nix "Nix recipe") | 👤 🔒 💻 | Minimal FFmpeg container with Argo Workflows progress reporting |
 | [`jackett`](nix/containers/jackett/README.md) [📦](https://ghcr.io/kevinastone/nix-containers/jackett "GHCR image") [❄️](nix/containers/jackett/default.nix "Nix recipe") | 👤 🔒 | API Support for your favorite torrent trackers |
