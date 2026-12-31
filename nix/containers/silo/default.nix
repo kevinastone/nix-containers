@@ -1,5 +1,6 @@
 {
   containerTools,
+  ffmpeg-headless,
   silo,
 }:
 containerTools.buildLayeredImage {
@@ -7,9 +8,10 @@ containerTools.buildLayeredImage {
 
   package = silo;
   category = "media";
-  description = "Minimal self-hosted media streaming server (Go backend, React web UI, libvips)";
+  description = "Minimal self-hosted media streaming server with FFmpeg (Go backend, React web UI, libvips)";
 
   dirs = {
+    "/tmp/silo-transcode" = { };
     "/var/lib/silo" = { };
     "/var/lib/silo/artwork" = { };
     "/var/lib/silo/plugins" = {
@@ -17,8 +19,13 @@ containerTools.buildLayeredImage {
     };
   };
 
+  contents = [
+    ffmpeg-headless
+  ];
+
   config = {
     Env = [
+      "PATH=/bin"
       "SILO_PLUGIN_CACHE_DIR=/var/lib/silo/plugins"
     ];
     ExposedPorts = {

@@ -36,12 +36,10 @@ in
 {
   config = {
     dirs = {
-      "/tmp/silo-transcode" = { };
       "/var/lib/silo/compat/jellyfin-web" = { };
     };
 
     contents = [
-      pkgs.ffmpeg-headless
       pkgs.fontconfig
       pkgs.gitMinimal
       pkgs.nodejs_24
