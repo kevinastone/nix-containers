@@ -3,6 +3,8 @@ schemaVersion: "2.0.0"
 
 metadataTest:
   envVars:
+    - key: "PATH"
+      value: "/bin"
     - key: "SILO_PLUGIN_CACHE_DIR"
       value: "/var/lib/silo/plugins"
   exposedPorts: ["8080", "8094", "8096", "13378"]
@@ -12,6 +14,16 @@ commandTests:
     command: "silo"
     args: ["-help"]
     expectedError: ["migrate-only"]
+
+  - name: "ffmpeg version"
+    command: "ffmpeg"
+    args: ["-version"]
+    expectedOutput: ["ffmpeg version"]
+
+  - name: "ffprobe version"
+    command: "ffprobe"
+    args: ["-version"]
+    expectedOutput: ["ffprobe version"]
 
 fileExistenceTests:
   - name: "silo binary"
@@ -25,4 +37,8 @@ fileExistenceTests:
 
   - name: "plugin cache directory"
     path: "/var/lib/silo/plugins"
+    shouldExist: true
+
+  - name: "transcode temp directory"
+    path: "/tmp/silo-transcode"
     shouldExist: true
