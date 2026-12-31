@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://json.schemastore.org/container-structure-test.json
+schemaVersion: "2.0.0"
+
+metadataTest:
+  envVars:
+    - key: "NODE_OPTIONS"
+      value: "--use-openssl-ca"
+
+commandTests:
+  - name: "ffmpeg version"
+    command: "ffmpeg"
+    args: ["-version"]
+    expectedOutput: ["ffmpeg version"]
+
+  - name: "ffprobe version"
+    command: "ffprobe"
+    args: ["-version"]
+    expectedOutput: ["ffprobe version"]
+
+  - name: "pg_dump version"
+    command: "pg_dump"
+    args: ["--version"]
+    expectedOutput: ["pg_dump \\(PostgreSQL\\) 18\\."]
+
+  - name: "pg_restore version"
+    command: "pg_restore"
+    args: ["--version"]
+    expectedOutput: ["pg_restore \\(PostgreSQL\\) 18\\."]
+
+  - name: "tesseract English language data"
+    command: "tesseract"
+    args: ["--list-langs"]
+    expectedOutput: ["eng"]
+
+  - name: "node version"
+    command: "node"
+    args: ["--version"]
+    expectedOutput: ["^v24\\."]
+
+  - name: "git version"
+    command: "git"
+    args: ["--version"]
+    expectedOutput: ["git version"]
+
+fileExistenceTests:
+  - name: "jellyfin-web compat directory"
+    path: "/var/lib/silo/compat/jellyfin-web"
+    shouldExist: true
+
+  - name: "transcode temp directory"
+    path: "/tmp/silo-transcode"
+    shouldExist: true

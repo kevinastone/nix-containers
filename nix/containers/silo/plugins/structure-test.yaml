@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://json.schemastore.org/container-structure-test.json
+schemaVersion: "2.0.0"
+
+commandTests:
+  - name: "silo.tmdb plugin manifest"
+    command: "/share/silo/plugins/silo.tmdb/current/plugin"
+    args: ["manifest"]
+    expectedOutput: ["silo\\.tmdb"]
+
+  - name: "silo.tvdb plugin manifest"
+    command: "/share/silo/plugins/silo.tvdb/current/plugin"
+    args: ["manifest"]
+    expectedOutput: ["silo\\.tvdb"]
+
+  - name: "silo.auth.oidc plugin manifest"
+    command: "/share/silo/plugins/silo.auth.oidc/current/plugin"
+    args: ["manifest"]
+    expectedOutput: ["silo\\.auth\\.oidc"]
+
+fileExistenceTests:
+  - name: "bundled plugins directory"
+    path: "/share/silo/plugins"
+    shouldExist: true
+
+  - name: "silo.tmdb plugin binary"
+    path: "/share/silo/plugins/silo.tmdb/current/plugin"
+    shouldExist: true
+    isExecutableBy: "any"
+
+  - name: "silo.tvdb plugin binary"
+    path: "/share/silo/plugins/silo.tvdb/current/plugin"
+    shouldExist: true
+    isExecutableBy: "any"
+
+  - name: "silo.auth.oidc plugin binary"
+    path: "/share/silo/plugins/silo.auth.oidc/current/plugin"
+    shouldExist: true
+    isExecutableBy: "any"
+
+  - name: "silo.auth.ldap plugin binary"
+    path: "/share/silo/plugins/silo.auth.ldap/current/plugin"
+    shouldExist: true
+    isExecutableBy: "any"
+
+  - name: "silo.theintrodb plugin binary"
+    path: "/share/silo/plugins/silo.theintrodb/current/plugin"
+    shouldExist: true
+    isExecutableBy: "any"

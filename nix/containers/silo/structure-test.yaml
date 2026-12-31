@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://json.schemastore.org/container-structure-test.json
+schemaVersion: "2.0.0"
+
+metadataTest:
+  envVars:
+    - key: "SILO_PLUGIN_CACHE_DIR"
+      value: "/var/lib/silo/plugins"
+  exposedPorts: ["8080", "8094", "8096", "13378"]
+
+commandTests:
+  - name: "silo help"
+    command: "silo"
+    args: ["-help"]
+    expectedError: ["migrate-only"]
+
+fileExistenceTests:
+  - name: "silo binary"
+    path: "/bin/silo"
+    shouldExist: true
+    isExecutableBy: "any"
+
+  - name: "artwork directory"
+    path: "/var/lib/silo/artwork"
+    shouldExist: true
+
+  - name: "plugin cache directory"
+    path: "/var/lib/silo/plugins"
+    shouldExist: true
